@@ -14291,8 +14291,8 @@ async function s3Ledger() {
   var tb = await s3rpc('fin_trial_balance', {});
   var jl = await s3rpc('fin_journal_list', {p_limit: 100});
   var entries = jl || [];
-  var par = {}; (tb || []).forEach(function (r) { if (r.parent_code) par[r.parent_code] = 1; });
-  var sumD = 0, sumC = 0; (tb || []).forEach(function (r) { if (!par[r.code]) { sumD += +r.debit; sumC += +r.credit; } });
+  // totals = top-level accounts (each already rolls up everything under it, including entries posted directly on a group account)
+  var sumD = 0, sumC = 0; (tb || []).forEach(function (r) { if (!r.parent_code) { sumD += +r.debit; sumC += +r.credit; } });
   var h = '<div class="s3card" id="s3-tb"><h3>ميزان المراجعة</h3><div class="s3muted">إجمالي المدين <b id="s3-tb-d">' + s3n(sumD, 2) + '</b> · إجمالي الدائن <b id="s3-tb-c">' + s3n(sumC, 2) + '</b> ' + (Math.abs(sumD - sumC) < 0.005 ? s3pill('متوازن') : s3pill('غير متوازن')) + '</div>' +
     '<div class="s3scroll"><table class="s3t"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>' +
     (tb || []).filter(function (r) { return r.is_postable && ((+r.debit) || (+r.credit)); }).map(function (r) { return '<tr data-acct="' + s3e(r.code) + '"><td><a href="#" onclick="s3AcctLedger(\'' + s3e(r.code) + '\');return false">' + s3e(r.code + ' ' + r.name) + '</a></td><td class="n">' + s3n(r.debit, 2) + '</td><td class="n">' + s3n(r.credit, 2) + '</td><td class="n">' + s3n(r.balance, 2) + '</td></tr>'; }).join('') +
@@ -14529,8 +14529,8 @@ async function s3IsGo() {
 async function s3TbGo() {
   var rows = await s3rpc('rpt_trial_balance_k1', {p_to: s3v('s3-tb-to') || null, p_from: null});
   var zero = document.getElementById('s3-tb-zero') && document.getElementById('s3-tb-zero').checked;
-  var par = {}; (rows || []).forEach(function (r) { if (r.parent_code) par[r.parent_code] = 1; });
-  var d = 0, c = 0; (rows || []).forEach(function (r) { if (!par[r.code]) { d += +r.debit; c += +r.credit; } });
+  // totals = top-level accounts (each already rolls up everything under it, including entries posted directly on a group account)
+  var d = 0, c = 0; (rows || []).forEach(function (r) { if (!r.parent_code) { d += +r.debit; c += +r.credit; } });
   document.getElementById('s3-tb-out').innerHTML = '<div class="s3muted">إجمالي المدين <b id="s3-tbk-d">' + s3n(d, 2) + '</b> · إجمالي الدائن <b id="s3-tbk-c">' + s3n(c, 2) + '</b> ' + (Math.abs(d - c) < 0.005 ? s3pill('متوازن') : s3pill('غير متوازن')) + '</div><div class="s3scroll"><table class="s3t" id="s3-tbk-table"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>' +
     (rows || []).filter(function (r) { return zero || +r.debit || +r.credit; }).map(function (r) { return '<tr data-acct="' + s3e(r.code) + '"' + (r.is_postable ? '' : ' style="font-weight:700;background:#fafaf5"') + '><td style="padding-inline-start:' + (6 + 12 * Math.max(0, (r.level || 1) - 1)) + 'px">' + s3e(r.code + ' ' + r.name) + (r.retired ? ' <span class="s3muted">(حساب TEST قديم)</span>' : '') + '</td><td class="n">' + s3n(r.debit, 2) + '</td><td class="n">' + s3n(r.credit, 2) + '</td><td class="n">' + s3n(r.balance, 2) + '</td></tr>'; }).join('') + '</tbody></table></div>';
 }
