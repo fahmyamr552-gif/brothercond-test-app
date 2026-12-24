@@ -595,7 +595,9 @@ body>div[style*="position:fixed"][style*="inset"]>div,body>div[style*="position:
 /* ---------- redesign building blocks ---------- */
 .rd-split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr);gap:18px;align-items:start}
 .rd-split>*{min-width:0}
-@media(max-width:1180px){.rd-split{grid-template-columns:minmax(0,1fr)}}
+.rd-split:not(.has-sel){grid-template-columns:minmax(0,1fr)}
+.rd-split:not(.has-sel)>#s3-po-detail,.rd-split:not(.has-sel)>#s3-so-detail{display:none}
+@media(max-width:1399px){.rd-split{grid-template-columns:minmax(0,1fr)}.rd-split.has-sel>.rd-list{display:none}}
 .rd-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
 .rd-chip{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--bc-line);background:#fff;font:500 13.5px var(--bc-font);color:var(--bc-ink-2);cursor:pointer}
 .rd-chip i{font-style:normal;color:var(--bc-mute);font-variant-numeric:tabular-nums}
@@ -645,7 +647,7 @@ body>div[style*="position:fixed"][style*="inset"]>div,body>div[style*="position:
 .rd-kpi small{font-size:12.5px;color:var(--bc-mute)}
 .rd-kpi .why{font-size:12px;color:var(--bc-mute);border-top:1px dashed var(--bc-line);padding-top:6px;margin-top:4px}
 .rd-back{display:none}
-@media(max-width:1180px){.rd-back{display:inline-flex}}
+@media(max-width:1399px){.rd-back{display:inline-flex;align-self:flex-start}}
 
 /* drawer (side sheet) for create forms */
 .rd-dw{position:fixed;inset:0;z-index:1200;display:none}
@@ -14641,7 +14643,7 @@ window.addEventListener('unhandledrejection', function (e) { if (e.reason && e.r
 
 /* ---------------- routing: the old purchase, supplier, inventory and dispatch screens open the Stage 3 screens ---------------- */
 (function () {
-  var map = {pur: 'pur', npo: 'pur', sup: 'sup', inv: 'stock', disp: 'so', ds: 'so'}; // 'sd' (supplier add / edit form) stays on its original screen
+  var map = {pur: 'pur', npo: 'pur', sup: 'sup', inv: 'stock', disp: 'parts'}; // 'sd' (supplier add / edit form) and 'ds' (management approval of dispatch orders) stay on their original screens
   var orig = window.go;
   window.s3LegacyGo = orig; // the original screens (supplier master data, product catalogue) stay reachable from the redesigned sections
   window.go = function (pg, el) {
@@ -14652,7 +14654,7 @@ window.addEventListener('unhandledrejection', function (e) { if (e.reason && e.r
     }
     return orig.apply(this, arguments);
   };
-  var od = window.openDispatchOrders; window.openDispatchOrders = function () { return s3open('so'); };
+  // openDispatchOrders keeps the LIVE screen: management «لا مانع من الصرف» approval and the printed dispatch order
 })();
 
 /* ===== Phase B additions (TEST): counts, issue reversal, approvals, customers & sales, accounts & reports, tax capture =====
@@ -14896,7 +14898,7 @@ function s3open(tab) {
   document.getElementById('s3-tabs').innerHTML = '';
   document.getElementById('s3-body').innerHTML = '<div class="s3muted" style="padding:30px 0">جارٍ التحميل…</div>';
   var t = S3.tab;
-  s3boot().then(function () { return ({appr: s3Appr, pur: s3Pur, sup: s3Sup, stock: s3Stock, so: s3So, cust: s3Cust, acct: s3Acct, ledger: s3Ledger, checks: s3Checks})[t](); })
+  s3boot().then(function () { return ({appr: s3Appr, pur: s3Pur, sup: s3Sup, stock: s3Stock, so: s3So, cust: s3Cust, acct: s3Acct, ledger: s3Ledger, checks: s3Checks, parts: s3Parts})[t](); })
     .then(function () { rdHeaderFor(t); if (t === 'appr' && window.RD && RD.afterAppr) RD.afterAppr(); if (window.RD) { RD.soon(); if (t === 'appr') RD.refreshAppr(); } })
     .catch(function (e) { document.getElementById('s3-body').innerHTML = '<div class="s3card">' + rdNext('bad', 'تعذّر فتح هذه الصفحة', '<br>' + s3e(e.message)) + '</div>'; });
 }
@@ -15053,7 +15055,7 @@ async function s3PoDetail(id) {
   ev.sort(function (a, b) { return a[0] < b[0] ? 1 : -1; });
   if (ev.length) h += '<div class="bd"><div class="rd-sec">السجل</div><div class="rd-hist">' + ev.map(function (e) { return '<div><span>' + s3e(e[1]) + ' · <span class="s3muted">' + rdD(e[0]) + '</span></span></div>'; }).join('') + '</div></div>';
   box.innerHTML = h + '</div>';
-  if (window.innerWidth <= 1180) try { box.scrollIntoView({block: 'start'}); } catch (e) {}
+  if (window.innerWidth <= 1399) try { window.scrollTo(0, 0); } catch (e) {}
 }
 
 /* ====================================================== SUPPLIERS ====================================================== */
@@ -15314,7 +15316,7 @@ async function s3SoDetail(id) {
   ev.sort(function (a, b) { return a[0] < b[0] ? 1 : -1; });
   if (ev.length) h += '<div class="bd"><div class="rd-sec">السجل</div><div class="rd-hist">' + ev.map(function (e) { return '<div><span>' + s3e(e[1]) + ' · <span class="s3muted">' + rdD(e[0]) + '</span></span></div>'; }).join('') + '</div></div>';
   box.innerHTML = h + '</div>';
-  if (window.innerWidth <= 1180) try { box.scrollIntoView({block: 'start'}); } catch (e) {}
+  if (window.innerWidth <= 1399) try { window.scrollTo(0, 0); } catch (e) {}
 }
 
 /* ====================================================== CHECKS & AUDIT ====================================================== */
@@ -15347,6 +15349,243 @@ async function s3Checks() {
     rows.map(function (r) { return '<tr><td>' + rdD(r.at) + '</td><td>' + s3e(TB[r.table_name] || r.table_name || '') + '</td><td>' + s3e(RD_OP[r.op] || r.op || '') + '</td><td>' + s3e(r.user_name || '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
   document.getElementById('s3-body').innerHTML = h;
 }
+
+/* ===== Technician spare-parts custody (restores the LIVE daily dispatch workflow on the Stage 3 stock ledger) =====
+   Database functions: parts_custody_issue / assign / unassign / return / submit / confirm / cancel / status (U19),
+   parts_dispatch_post for direct parts sales. Roles are decided by the database (LIVE: store issues, assigns and returns;
+   owner or finance confirms; only the owner removes an assignment or cancels). */
+RD_SEC.parts = ['عهدة الفنيين وصرف القطع', 'الفني يستلم القطع صباحاً، ويُسجَّل ما استهلكه على كل طلب، ويرجّع الباقي آخر اليوم؛ بعد المطابقة يُرسل للتأكيد.'];
+var RD_DT = {'عادي': 'جلسة يومية', 'عهدة': 'عهدة مستديمة', 'مستهلك': 'مستهلكات', 'بيع مباشر': 'بيع مباشر'};
+var RD_PS = {open: 'مفتوحة مع الفني', pending_confirm: 'بانتظار التأكيد', confirmed: 'مؤكدة', cancelled: 'ملغاة', partial: 'مرتجعة جزئياً', returned: 'مرتجعة بالكامل', reversed: 'معكوسة'};
+function rdPsPill(s) { var c = {open: 'info', pending_confirm: 'wait', confirmed: 'ok', cancelled: 'bad', partial: 'info', returned: '', reversed: 'bad'}[s]; return '<span class="s3pill ' + (c == null ? 'wait' : c) + '" data-st="' + s3e(s) + '">' + s3e(RD_PS[s] || RD_ST[s] || s) + '</span>'; }
+function rdNum(v) { var x = parseFloat(v); return isNaN(x) ? 0 : x; }
+function rdPhysWh(kind) { return S3.wh.filter(function (w) { return w.name !== 'عهدة الفنيين' && (kind === 'ac' ? w.holds_ac : kind === 'part' ? w.holds_parts : true); }).map(function (w) { return '<option>' + s3e(w.name) + '</option>'; }).join(''); }
+// forms elsewhere never offer the custody location as a physical warehouse
+s3whOpts = function (kind) { return rdPhysWh(kind); };
+async function rdTechList() {
+  if (S3.techList) return S3.techList;
+  var e = await s3sel('employees', 'full_name,position,active', function (q) { return q.eq('active', true).order('full_name'); });
+  var n = e.filter(function (x) { return (x.position || '').indexOf('فني') >= 0; }).map(function (x) { return x.full_name; });
+  var u = await rdTechs();
+  S3.techList = Array.from(new Set(n.concat(u))).filter(Boolean); return S3.techList;
+}
+var RD_PF = [['open', 'مفتوحة'], ['pending_confirm', 'بانتظار التأكيد'], ['confirmed', 'مؤكدة'], ['custody', 'عهد مستديمة'], ['cons', 'مستهلكات'], ['cancelled', 'ملغاة'], ['all', 'الكل']];
+function rdPMatch(d, f) {
+  if (f === 'all') return true; if (f === 'custody') return d.dispatch_type === 'عهدة'; if (f === 'cons') return d.dispatch_type === 'مستهلك';
+  return d.dispatch_type === 'عادي' && d.status === f;
+}
+function rdPFilter(f) { S3.pF = f; s3Parts(); }
+async function s3Parts() {
+  var store = s3in('parts_store_roles'), fin = s3in('finance_roles');
+  if (!store && !fin) { document.getElementById('s3-body').innerHTML = rdPH(RD_SEC.parts[0], RD_SEC.parts[1]) + '<div class="s3card">' + rdNext('', 'هذه الصفحة لأمين المخزن والمالية', '') + '</div>'; return; }
+  var f = S3.pF || 'open', old = !!S3.pOld;
+  var ds = await s3sel('dispatches', 'id,dispatch_num,technician_name,date,status,dispatch_type,warehouse,notes,created_by,created_at,client_key,customer_name,task_num',
+    function (q) { q = q.is('client_key', null).order('created_at', {ascending: false}).limit(300); return old ? q.like('dispatch_num', 'DS-0%') : q.like('dispatch_num', 'DS-2%'); });
+  var st = null; try { st = await s3rpc('parts_custody_status', {}); } catch (e) {}
+  var cnt = {}; RD_PF.forEach(function (c) { cnt[c[0]] = ds.filter(function (d) { return rdPMatch(d, c[0]); }).length; });
+  var list = ds.filter(function (d) { return old || rdPMatch(d, f); });
+  var canSell = store && fin; // direct sale creates the customer and the order: store roles that may also create customers (database rule no_parts_manager)
+  var acts = (store ? rdBtn('صرف جديد للفني', "rdPNew()", '', 'rd-open-pi') : '') + (canSell ? rdBtn('بيع مباشر لقطع غيار', "rdDwOpen('ds')", 'alt', 'rd-open-ds') : '');
+  var h = rdPH(RD_SEC.parts[0], RD_SEC.parts[1], acts);
+  var inC = 0, pend = 0; ((st && st.rows) || []).forEach(function (r) { inC += rdNum(r.in_custody); pend += rdNum(r.assigned_pending); });
+  h += '<div class="rd-kpis">' + rdKpi('جلسات مفتوحة مع الفنيين', cnt.open, '', 'تحتاج توزيع المستهلك على الطلبات وإرجاع الباقي.') + rdKpi('بانتظار التأكيد', cnt.pending_confirm, '', 'يؤكدها المالك أو المالية.') +
+    rdKpi('قطع في عهدة الفنيين', s3n(inC), 'لم توزَّع ولم تُرجع', 'من جلسات مفتوحة وعهد مستديمة.') +
+    rdKpi('مطابقة العهدة', st ? (st.reconciled ? '<span style="color:#085D3A">✓ مطابقة</span>' : '<span style="color:#B42318">غير مطابقة</span>') : '-', st ? 'مخزن العهدة ' + s3n(st.custody_warehouse_qty) + ' = الجلسات ' + s3n(st.open_sessions_qty) : '', 'المصروف = المستهلك + المرتجع + الموجود في العهدة.') + '</div>';
+  var rows = ((st && st.rows) || []).filter(function (r) { return rdNum(r.in_custody) || rdNum(r.assigned_pending); });
+  if (rows.length) h += '<div class="s3card" id="rd-custody"><h3>ما مع كل فني الآن</h3><div class="s3scroll"><table class="s3t"><thead><tr><th>الفني</th><th>القطعة</th><th class="n">صُرف</th><th class="n">مستهلك مؤكد</th><th class="n">موزع بانتظار التأكيد</th><th class="n">مرتجع</th><th class="n">في العهدة</th></tr></thead><tbody>' +
+    rows.map(function (r) { return '<tr><td><b>' + s3e(r.technician) + '</b></td><td>' + s3e(r.part_name) + '</td><td class="n">' + s3n(r.issued) + '</td><td class="n">' + s3n(r.consumed) + '</td><td class="n">' + s3n(r.assigned_pending) + '</td><td class="n">' + s3n(r.returned) + '</td><td class="n"><b>' + s3n(r.in_custody) + '</b> ' + s3e(r.unit || '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  if (!old) h += rdChips(RD_PF.map(function (c) { return [c[0], c[1], cnt[c[0]]]; }), f, 'rdPFilter');
+  h += '<div class="rd-split' + (S3.pd ? ' has-sel' : '') + '"><div class="rd-list"><div class="rd-tools"><label class="s3muted" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="rd-p-old" ' + (old ? 'checked' : '') + ' onchange="S3.pOld=this.checked;S3.pd=null;s3Parts()"> جلسات ما قبل المرحلة 3 (للعرض فقط)</label></div>' +
+    '<div class="s3scroll" style="background:#fff"><table class="s3t" id="rd-p-list"><thead><tr><th>رقم</th><th>الفني</th><th>النوع</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody>' +
+    (list.length ? list.map(function (d) { return '<tr data-d="' + s3e(d.id) + '" class="' + (S3.pd === d.id ? 'sel' : '') + '" style="cursor:pointer" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="S3.pd=\'' + s3e(d.id) + '\';s3Parts()"><td><b class="rd-ltr" style="display:inline-block">' + s3e(d.dispatch_num || '-') + '</b></td><td>' + s3e(d.technician_name || '') + (d.customer_name ? '<div class="s3muted">' + s3e(d.customer_name) + '</div>' : '') + '</td><td>' + s3e(RD_DT[d.dispatch_type] || d.dispatch_type || '') + '</td><td>' + s3e(d.date || '') + '</td><td>' + rdPsPill(d.status) + '</td></tr>'; }).join('')
+      : '<tr><td colspan="5"><div class="rd-empty"><b>لا توجد جلسات هنا</b>' + (store && !old ? 'ابدأ بـ «صرف جديد للفني».' : '') + '</div></td></tr>') + '</tbody></table></div></div>' +
+    '<div id="rd-p-detail">' + (S3.pd ? '<div class="rd-panel"><div class="rd-empty">جارٍ التحميل…</div></div>' : '') + '</div></div>';
+  if (store) {
+    h += rdDrawer('pi', 'صرف قطع غيار لفني', 'الجلسة اليومية والعهدة المستديمة تنقلان القطع إلى عهدة الفني دون قيد؛ المستهلكات تُخصم وتُحمَّل تكلفتها فوراً.',
+      '<div class="s3card"><div class="s3row" role="radiogroup" aria-label="نوع الصرف">' + [['عادي', 'جلسة يومية (توزَّع على الطلبات)'], ['عهدة', 'عهدة مستديمة'], ['مستهلك', 'مستهلكات (بدون طلب)']].map(function (t, i) { return '<label style="flex-direction:row;align-items:center;gap:8px;border:1px solid #D0D5DD;border-radius:10px;padding:10px 12px;font-weight:500"><input type="radio" name="rd-pi-type" value="' + t[0] + '"' + (i === 0 ? ' checked' : '') + '> ' + t[1] + '</label>'; }).join('') + '</div>' +
+      '<div class="s3row"><label style="flex:1 1 200px">الفني<input id="rd-pi-tech" list="rd-p-techs" placeholder="اسم الفني"></label><label>من مخزن<select id="rd-pi-wh" onchange="rdPAvail()">' + rdPhysWh('part') + '</select></label><label>التاريخ<input id="rd-pi-date" type="date" value="' + s3today() + '"></label></div>' +
+      '<div class="s3row"><label style="flex:1 1 300px">ملاحظات<input id="rd-pi-note" placeholder="مثال: توزيع صباحي لثلاث مهام"></label></div>' +
+      '<div class="rd-sec" style="margin-top:12px">القطع</div><div id="rd-pi-lines"></div><div class="s3row"><button type="button" class="s3btn alt" onclick="rdPLine()">+ قطعة</button></div>' +
+      '<div class="s3row" style="margin-top:14px"><button type="button" class="s3btn" id="rd-pi-save" onclick="rdPIssue()">إنشاء الصرف</button><button type="button" class="s3btn alt" onclick="rdDwClose(\'pi\')">إلغاء</button></div><div class="s3msg" id="rd-pi-msg"></div><datalist id="rd-p-techs"></datalist></div>');
+  }
+  if (canSell) {
+    h += rdDrawer('ds', 'بيع مباشر لقطع غيار', 'يُنشأ طلب «بيع مباشر» للعميل وتُخصم القطع بتكلفتها؛ الفاتورة والتحصيل من «حسابات العملاء والفواتير».',
+      '<div class="s3card"><div class="s3row"><label style="flex:1 1 200px">اسم العميل<input id="rd-ds-name"></label><label>الهاتف<input id="rd-ds-phone" inputmode="tel"></label><label style="flex:1 1 200px">العنوان<input id="rd-ds-addr"></label></div>' +
+      '<div class="s3row"><label>من مخزن<select id="rd-ds-wh">' + rdPhysWh('part') + '</select></label><label>طريقة الدفع<select id="rd-ds-pay"><option>كاش</option><option>تحويل</option><option>فيزا</option></select></label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="rd-ds-tax"> السعر شامل ضريبة 14٪</label></div>' +
+      '<div class="rd-sec" style="margin-top:12px">القطع والأسعار</div><div id="rd-ds-lines"></div><div class="s3row"><button type="button" class="s3btn alt" onclick="rdDsLine()">+ قطعة</button></div><div id="rd-ds-total" class="s3muted"></div>' +
+      '<div class="s3row" style="margin-top:14px"><button type="button" class="s3btn" id="rd-ds-save" onclick="rdDsSave()">إنشاء البيع</button><button type="button" class="s3btn alt" onclick="rdDwClose(\'ds\')">إلغاء</button></div><div class="s3msg" id="rd-ds-msg"></div></div>');
+  }
+  document.getElementById('s3-body').innerHTML = h;
+  if (canSell) rdDsLine();
+  if (store) { rdPLine(); rdTechList().then(function (l) { var dl = document.getElementById('rd-p-techs'); if (dl) dl.innerHTML = l.map(function (n) { return '<option value="' + s3e(n) + '">'; }).join(''); }); rdPAvail(); }
+  if (S3.pd) rdPDetail(S3.pd);
+}
+function rdPNew() { rdDwOpen('pi'); }
+async function rdPAvail() {
+  var wh = s3v('rd-pi-wh'); if (!wh) return;
+  var b = await s3sel('stock_balances', 'item_id,qty', function (q) { return q.eq('item_kind', 'part').eq('warehouse', wh); });
+  S3.pAvail = {}; b.forEach(function (x) { S3.pAvail[x.item_id] = rdNum(x.qty); });
+  document.querySelectorAll('#rd-pi-lines .rd-pl-part').forEach(function (s) { rdPHint(s); });
+}
+function rdPHint(sel) { var h = sel.parentNode.parentNode.querySelector('.rd-pl-av'); if (h) { var a = (S3.pAvail || {})[sel.value] || 0; h.textContent = 'المتاح في المخزن: ' + s3n(a); h.style.color = a > 0 ? '' : '#B42318'; } }
+function rdPLine() {
+  var box = document.getElementById('rd-pi-lines'); if (!box) return;
+  var d = document.createElement('div'); d.className = 's3row';
+  d.innerHTML = '<label style="flex:1 1 240px">القطعة<select class="rd-pl-part" onchange="rdPHint(this)">' + S3.parts.map(function (x) { return '<option value="' + s3e(x.id) + '">' + s3e(x.name) + '</option>'; }).join('') + '</select><span class="s3muted rd-pl-av"></span></label><label>الكمية<input class="rd-pl-qty" type="number" min="0" step="any" value="1" style="width:100px"></label><button type="button" class="s3btn alt" onclick="this.parentNode.remove()">حذف</button>';
+  box.appendChild(d); rdPHint(d.querySelector('select'));
+}
+async function rdPIssue() {
+  var type = (document.querySelector('input[name="rd-pi-type"]:checked') || {}).value || 'عادي';
+  var tech = s3v('rd-pi-tech').trim();
+  if (!rdNeed(tech, 'rd-pi-msg', 'اكتب اسم الفني')) return;
+  var lines = Array.from(document.querySelectorAll('#rd-pi-lines > .s3row')).map(function (r) { return {part_id: r.querySelector('.rd-pl-part').value, qty: parseFloat(r.querySelector('.rd-pl-qty').value) || 0}; }).filter(function (l) { return l.qty > 0; });
+  if (!rdNeed(lines.length, 'rd-pi-msg', 'اختر قطعة واكتب الكمية')) return;
+  var over = lines.find(function (l) { return S3.pAvail && (S3.pAvail[l.part_id] || 0) < l.qty; });
+  if (over && !rdNeed(false, 'rd-pi-msg', 'الكمية أكبر من المتاح في المخزن لـ ' + s3partName(over.part_id))) return;
+  var r = await s3rpc('parts_custody_issue', {p_warehouse: s3v('rd-pi-wh'), p_technician: tech, p_type: type, p_lines: lines, p_client_key: s3key(), p_date: s3v('rd-pi-date') || s3today(), p_note: s3v('rd-pi-note') || null}, 'rd-pi-msg');
+  toast((type === 'مستهلك' ? 'تم صرف المستهلكات ' : 'تم الصرف إلى عهدة ' + tech + ' ') + (r.dispatch_num || ''));
+  S3.pd = r.dispatch_id; S3.pF = type === 'مستهلك' ? 'cons' : type === 'عهدة' ? 'custody' : 'open'; s3Parts();
+}
+async function rdPDetail(id) {
+  var box = document.getElementById('rd-p-detail'); if (!box) return;
+  var d = (await s3sel('dispatches', '*', function (q) { return q.eq('id', id); }))[0];
+  if (!d) { box.innerHTML = '<div class="rd-panel"><div class="rd-empty"><b>لم يُعثر على الجلسة</b></div></div>'; return; }
+  var items = await s3sel('dispatch_items', 'id,part_id,part_name,unit,qty_out,qty_returned,cost_per_unit', function (q) { return q.eq('dispatch_id', id).order('created_at'); });
+  var asg = await s3sel('dispatch_assignments', 'id,dispatch_item_id,task_id,task_num,customer_name,qty,part_name,unit,created_at', function (q) { return q.eq('dispatch_id', id).order('created_at'); });
+  var isNew = /^DS-\d{4}-/.test(d.dispatch_num || ''), store = s3in('parts_store_roles'), fin = s3in('finance_roles'), owner = s3role() === 'owner';
+  var A = {}; asg.forEach(function (a) { A[a.dispatch_item_id] = (A[a.dispatch_item_id] || 0) + rdNum(a.qty); });
+  var rem = function (it) { return rdNum(it.qty_out) - rdNum(it.qty_returned) - (A[it.id] || 0); };
+  var leftAll = items.reduce(function (s, it) { return s + rem(it); }, 0);
+  var T = d.dispatch_type, S = d.status;
+  var steps, nx;
+  if (T === 'عادي') {
+    var lv = S === 'confirmed' ? 5 : S === 'pending_confirm' ? 4 : (asg.length || items.some(function (it) { return rdNum(it.qty_returned); })) ? (leftAll === 0 ? 3 : 2) : 1;
+    steps = [['الصرف للفني', ''], ['التوزيع على الطلبات', ''], ['مرتجع آخر اليوم', ''], ['الإرسال للتأكيد', ''], ['التأكيد', '']].map(function (s, i) { return [s[0], i < lv ? 'done' : i === lv ? (S === 'cancelled' ? 'stop' : 'cur') : '']; });
+    if (lv >= 5) steps.forEach(function (s) { s[1] = 'done'; });
+    if (!isNew) nx = rdNext('', 'جلسة من قبل المرحلة 3 – للعرض فقط', 'تُسوّى ضمن الأرصدة الافتتاحية.');
+    else if (S === 'cancelled') nx = rdNext('bad', 'الجلسة ملغاة', s3e(d.notes || ''));
+    else if (S === 'open' && leftAll > 0) nx = store ? rdNext('wait', 'الخطوة التالية: سجّل ما استهلكه الفني على كل طلب، ثم أرجع الباقي', 'متبقٍ في العهدة ' + s3n(leftAll) + '. لا يمكن الإرسال للتأكيد قبل أن يصبح صفراً.') : rdNext('', 'مع الفني', 'متبقٍ في العهدة ' + s3n(leftAll) + '.');
+    else if (S === 'open') nx = store ? rdNext('wait', 'كل القطع موزعة أو مرتجعة: أرسل الجلسة للتأكيد', 'بعد الإرسال لا يمكن التعديل.') : rdNext('', 'جاهزة للإرسال', '');
+    else if (S === 'pending_confirm') nx = fin ? rdNext('wait', 'قرارك مطلوب: أكّد الجلسة', 'التأكيد يخصم المستهلك من العهدة ويحمّل تكلفته على كل طلب بقيد واحد.') : rdNext('wait', 'بانتظار التأكيد', 'يؤكدها المالك أو المالية.');
+    else nx = rdNext('ok', 'جلسة مؤكدة', 'المستهلك محمّل على الطلبات، والمرتجع في المخزن.');
+  } else if (T === 'عهدة') {
+    steps = [['الصرف للفني', 'done'], ['مع الفني', S === 'open' || S === 'partial' ? 'cur' : 'done'], ['مرتجع كامل', S === 'returned' ? 'done' : '']];
+    nx = S === 'returned' ? rdNext('ok', 'أُرجعت العهدة بالكامل', '') : S === 'cancelled' ? rdNext('bad', 'ملغاة', '') : rdNext('', 'عهدة مستديمة مع الفني', 'متبقٍ معه ' + s3n(leftAll) + '. سجّل ما يرجعه عند استلامه.');
+  } else { steps = [['الصرف', 'done'], ['خصم التكلفة', S === 'confirmed' ? 'done' : 'cur']]; nx = rdNext('ok', T === 'مستهلك' ? 'مستهلكات مصروفة ومحمّلة التكلفة' : 'صرف مسجّل', ''); }
+  var h = '<div class="rd-panel" id="rd-p-card"><div class="hd"><button type="button" class="s3btn alt rd-back" onclick="S3.pd=null;s3Parts()">‹ كل الجلسات</button><div class="rd-title"><div><b>' + s3e(d.dispatch_num || '-') + '</b><small>' + s3e(d.technician_name || '') + ' · ' + s3e(RD_DT[T] || T || '') + ' · ' + s3e(d.warehouse || '') + '</small></div>' + rdPsPill(S) + '</div>' + rdSteps(steps) + nx + '</div>';
+  h += '<div class="bd"><div class="rd-meta"><div><span>التاريخ</span><b>' + s3e(d.date || '-') + '</b></div><div><span>أنشأها</span><b>' + s3e(d.created_by || '-') + '</b></div>' + (d.task_num ? '<div><span>الطلب</span><b>' + s3e(d.task_num) + '</b></div>' : '') + '</div>' + (d.notes ? '<div class="s3muted" style="margin-top:8px">' + s3e(d.notes) + '</div>' : '') +
+    '<div class="s3row" style="margin-top:10px">' + (typeof printSparePartsDispatch === 'function' ? '<button type="button" class="s3btn alt" onclick="printSparePartsDispatch(\'' + s3e(d.id) + '\')">طباعة إذن الصرف</button>' : '') + '</div></div>';
+  h += '<div class="bd"><div class="rd-sec">القطع</div><div class="s3scroll"><table class="s3t" id="rd-p-items"><thead><tr><th>القطعة</th><th class="n">صُرف</th>' + (T === 'عادي' ? '<th class="n">موزع على طلبات</th>' : '') + '<th class="n">مرتجع</th><th class="n">متبقٍ في العهدة</th></tr></thead><tbody>' +
+    items.map(function (it) { return '<tr data-item="' + s3e(it.id) + '"><td>' + s3e(it.part_name) + ' <span class="s3muted">' + s3e(it.unit || '') + '</span></td><td class="n">' + s3n(it.qty_out) + '</td>' + (T === 'عادي' ? '<td class="n">' + s3n(A[it.id] || 0) + '</td>' : '') + '<td class="n">' + s3n(it.qty_returned) + '</td><td class="n"><b>' + (T === 'مستهلك' ? '-' : s3n(rem(it))) + '</b></td></tr>'; }).join('') + '</tbody></table></div></div>';
+  var acts = '';
+  if (isNew && T === 'عادي' && S === 'open' && store && leftAll > 0) {
+    var tk = await s3sel('tasks', 'id,task_num,customer_name,date,type,status', function (q) { return q.not('status', 'in', '(cancel,cancelled)').order('created_at', {ascending: false}).limit(400); });
+    acts += '<div class="rd-actbox"><h4>تسجيل استهلاك على طلب</h4><div class="s3row"><label style="flex:1 1 100%">ابحث عن الطلب<input id="rd-pa-q" placeholder="رقم الطلب أو اسم العميل" oninput="rdPTaskFilter(this.value)"></label><label style="flex:1 1 100%">الطلب<select id="rd-pa-task"><option value="">— اختر الطلب —</option>' +
+      tk.map(function (t) { return '<option value="' + s3e(t.id) + '">' + s3e((t.task_num || '') + ' — ' + (t.customer_name || '') + ' (' + (t.date || '') + ')') + '</option>'; }).join('') + '</select></label></div>' +
+      items.filter(function (it) { return rem(it) > 0; }).map(function (it) { return '<div class="s3row"><span style="min-width:180px;font-weight:600">' + s3e(it.part_name) + ' <span class="s3muted">(متبقٍ ' + s3n(rem(it)) + ')</span></span><label>الكمية المستهلكة<input class="rd-pa-qty" data-item="' + s3e(it.id) + '" data-max="' + rem(it) + '" type="number" min="0" step="any" value="0" style="width:110px"></label></div>'; }).join('') +
+      '<div class="s3row"><button type="button" class="s3btn" id="rd-pa-save" onclick="rdPAssign()">تسجيل على الطلب</button></div></div>';
+  }
+  if (isNew && ((T === 'عادي' && S === 'open') || (T === 'عهدة' && (S === 'open' || S === 'partial'))) && store && leftAll > 0) {
+    acts += '<div class="rd-actbox"><h4>' + (T === 'عادي' ? 'مرتجع آخر اليوم إلى المخزن' : 'استلام من العهدة') + '</h4>' +
+      items.filter(function (it) { return rem(it) > 0; }).map(function (it) { return '<div class="s3row"><span style="min-width:180px;font-weight:600">' + s3e(it.part_name) + '</span><label>الكمية المرتجعة (حتى ' + s3n(rem(it)) + ')<input class="rd-pr-qty" data-item="' + s3e(it.id) + '" data-max="' + rem(it) + '" type="number" min="0" step="any" value="' + (T === 'عهدة' ? rem(it) : 0) + '" style="width:110px"></label></div>'; }).join('') +
+      '<div class="s3row"><button type="button" class="s3btn alt" id="rd-pr-save" onclick="rdPReturn()">تسجيل المرتجع</button></div></div>';
+  }
+  if (isNew && T === 'عادي' && S === 'open' && store) acts += '<div class="s3row"><button type="button" class="s3btn" id="rd-ps-submit" onclick="rdPSubmit()"' + (leftAll > 0 ? ' disabled title="وزّع أو أرجع كل القطع أولاً"' : '') + '>إرسال للتأكيد</button></div>';
+  if (isNew && T === 'عادي' && (S === 'pending_confirm' || (S === 'open' && leftAll === 0)) && fin) acts += '<div class="rd-actbox"><h4>تأكيد الجلسة</h4><div class="s3muted">يخصم المستهلك من العهدة ويحمّل تكلفته على كل طلب.</div><div class="s3row"><button type="button" class="s3btn" id="rd-ps-confirm" onclick="rdPConfirm()">تأكيد الجلسة</button></div></div>';
+  if (isNew && (T === 'عادي' || T === 'عهدة') && ['open', 'pending_confirm', 'partial'].indexOf(S) >= 0 && owner) acts += '<div class="rd-actbox" style="background:#fff"><h4>إلغاء الجلسة</h4><div class="s3row"><label style="flex:1 1 220px">السبب<input id="rd-pc-reason"></label><button type="button" class="s3btn warn" id="rd-pc-save" onclick="rdPCancel()">إلغاء الجلسة وإرجاع كل القطع</button></div></div>';
+  h += '<div class="bd" style="display:flex;flex-direction:column;gap:12px">' + acts + '<div class="s3msg" id="rd-p-msg"></div></div>';
+  if (asg.length) {
+    var net = {}; asg.forEach(function (a) { var k = a.dispatch_item_id + '|' + a.task_id; net[k] = (net[k] || 0) + rdNum(a.qty); });
+    h += '<div class="bd"><div class="rd-sec">الاستهلاك على الطلبات</div><div class="s3scroll"><table class="s3t" id="rd-p-asg"><thead><tr><th>الطلب</th><th>العميل</th><th>القطعة</th><th class="n">الكمية</th><th></th></tr></thead><tbody>' +
+      asg.map(function (a) { var neg = rdNum(a.qty) < 0, k = a.dispatch_item_id + '|' + a.task_id; return '<tr' + (neg ? ' style="color:#667085"' : '') + '><td>' + s3e(a.task_num || '') + '</td><td>' + s3e(a.customer_name || '') + '</td><td>' + s3e(a.part_name || '') + (neg ? ' <span class="s3muted">(' + s3e(a.unit || 'إلغاء') + ')</span>' : '') + '</td><td class="n">' + s3n(a.qty) + '</td><td>' +
+        (!neg && owner && isNew && S === 'open' && net[k] >= rdNum(a.qty) ? '<input id="rd-pu-' + s3e(a.id) + '" placeholder="سبب الإزالة" style="width:120px;min-width:0" aria-label="سبب الإزالة"> <button class="s3btn warn" data-a="' + s3e(a.id) + '" onclick="rdPUnassign(this.dataset.a)">إزالة</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+  }
+  box.innerHTML = h + '</div>';
+  if (window.innerWidth <= 1399) try { window.scrollTo(0, 0); } catch (e) {}
+}
+function rdPTaskFilter(q) { q = (q || '').toLowerCase(); var s = document.getElementById('rd-pa-task'); if (!s) return; var first = null; Array.from(s.options).forEach(function (o, i) { if (!i) return; var on = !q || o.text.toLowerCase().indexOf(q) >= 0; o.hidden = !on; if (on && !first) first = o; }); if (q && first) s.value = first.value; }
+async function rdPAssign() {
+  var task = s3v('rd-pa-task'); if (!rdNeed(task, 'rd-p-msg', 'اختر الطلب أولاً')) return;
+  var lines = Array.from(document.querySelectorAll('.rd-pa-qty')).map(function (i) { return {dispatch_item_id: i.dataset.item, qty: parseFloat(i.value) || 0, max: parseFloat(i.dataset.max) || 0}; }).filter(function (l) { return l.qty > 0; });
+  if (!rdNeed(lines.length, 'rd-p-msg', 'اكتب الكمية المستهلكة')) return;
+  var bad = lines.find(function (l) { return l.qty > l.max; }); if (bad && !rdNeed(false, 'rd-p-msg', 'الكمية أكبر من المتبقي في العهدة')) return;
+  var r = await s3rpc('parts_custody_assign', {p_dispatch_id: S3.pd, p_task_id: task, p_lines: lines.map(function (l) { return {dispatch_item_id: l.dispatch_item_id, qty: l.qty}; }), p_client_key: s3key()}, 'rd-p-msg');
+  toast('سُجّل الاستهلاك على الطلب ' + (r.task_num || '')); s3Parts();
+}
+async function rdPReturn() {
+  var lines = Array.from(document.querySelectorAll('.rd-pr-qty')).map(function (i) { return {dispatch_item_id: i.dataset.item, qty: parseFloat(i.value) || 0, max: parseFloat(i.dataset.max) || 0}; }).filter(function (l) { return l.qty > 0; });
+  if (!rdNeed(lines.length, 'rd-p-msg', 'أدخل كمية للإرجاع')) return;
+  var bad = lines.find(function (l) { return l.qty > l.max; }); if (bad && !rdNeed(false, 'rd-p-msg', 'الكمية أكبر من المتبقي في العهدة')) return;
+  await s3rpc('parts_custody_return', {p_dispatch_id: S3.pd, p_lines: lines.map(function (l) { return {dispatch_item_id: l.dispatch_item_id, qty: l.qty}; }), p_client_key: s3key()}, 'rd-p-msg');
+  toast('تم تسجيل المرتجع إلى المخزن'); s3Parts();
+}
+async function rdPSubmit() { await s3rpc('parts_custody_submit', {p_dispatch_id: S3.pd}, 'rd-p-msg'); toast('أُرسلت الجلسة للتأكيد'); S3.pF = 'pending_confirm'; s3Parts(); }
+async function rdPConfirm() { var r = await s3rpc('parts_custody_confirm', {p_dispatch_id: S3.pd}, 'rd-p-msg'); toast('تم تأكيد الجلسة – تكلفة المستهلك ' + s3n(r.total_cost, 2)); S3.pF = 'confirmed'; if (window.RD) RD.refreshAppr(); s3Parts(); }
+async function rdPCancel() { if (!rdNeed(s3v('rd-pc-reason').trim(), 'rd-p-msg', 'اكتب سبب الإلغاء')) return; await s3rpc('parts_custody_cancel', {p_dispatch_id: S3.pd, p_reason: s3v('rd-pc-reason')}, 'rd-p-msg'); toast('أُلغيت الجلسة وعادت القطع للمخزن'); s3Parts(); }
+async function rdPUnassign(id) { if (!rdNeed(s3v('rd-pu-' + id).trim(), 'rd-p-msg', 'اكتب سبب الإزالة')) return; await s3rpc('parts_custody_unassign', {p_assignment_id: id, p_reason: s3v('rd-pu-' + id)}, 'rd-p-msg'); toast('أُزيل التوزيع'); s3Parts(); }
+
+/* ---------- direct parts sale (LIVE «بيع مباشر»): customer → «بيع مباشر» order → parts issued with cost ---------- */
+function rdDsLine() {
+  var box = document.getElementById('rd-ds-lines'); if (!box) return;
+  var d = document.createElement('div'); d.className = 's3row';
+  d.innerHTML = '<label style="flex:1 1 220px">القطعة<select class="rd-dl-part">' + S3.parts.map(function (x) { return '<option value="' + s3e(x.id) + '">' + s3e(x.name) + '</option>'; }).join('') + '</select></label><label>الكمية<input class="rd-dl-qty" type="number" min="0" step="any" value="1" style="width:90px"></label><label>سعر البيع للوحدة<input class="rd-dl-price" type="number" min="0" step="any" style="width:110px"></label><button type="button" class="s3btn alt" onclick="this.parentNode.remove();rdDsTotal()">حذف</button>';
+  d.addEventListener('input', rdDsTotal); box.appendChild(d);
+}
+function rdDsTotal() { var t = 0; document.querySelectorAll('#rd-ds-lines > .s3row').forEach(function (r) { t += (parseFloat(r.querySelector('.rd-dl-qty').value) || 0) * (parseFloat(r.querySelector('.rd-dl-price').value) || 0); }); var e = document.getElementById('rd-ds-total'); if (e) e.innerHTML = 'الإجمالي: <b class="rd-ltr">' + s3n(t, 2) + '</b> ج.م'; }
+async function rdDsSave() {
+  var name = s3v('rd-ds-name').trim(), phone = s3v('rd-ds-phone').trim();
+  if (!rdNeed(name, 'rd-ds-msg', 'أدخل اسم العميل')) return;
+  var lines = Array.from(document.querySelectorAll('#rd-ds-lines > .s3row')).map(function (r) { return {part_id: r.querySelector('.rd-dl-part').value, qty: parseFloat(r.querySelector('.rd-dl-qty').value) || 0, price: parseFloat(r.querySelector('.rd-dl-price').value)}; }).filter(function (l) { return l.qty > 0; });
+  if (!rdNeed(lines.length, 'rd-ds-msg', 'اختر قطعة وأدخل الكمية')) return;
+  if (!rdNeed(lines.every(function (l) { return l.price >= 0; }), 'rd-ds-msg', 'أدخل سعر البيع لكل قطعة')) return;
+  var btn = document.getElementById('rd-ds-save'); btn.disabled = true;
+  try {
+    var me = rdWho(), custId = null;
+    if (phone && typeof custPhoneCheck === 'function') { var row = await custPhoneCheck(phone); if (row && row.id) custId = row.id; }
+    if (!custId) { var nc = await db.from('customers').insert({full_name: name, phone: phone || '', address: s3v('rd-ds-addr') || ''}).select('id').single(); if (nc.error) throw nc.error; custId = nc.data.id; }
+    var num = await bcNextNum('tasks', 'task_num', '#', 5);
+    var t = await db.from('tasks').insert({task_num: num, customer_id: custId, customer_name: name, type: 'بيع مباشر', branch: me.branch || 'Head Office', salesperson: me.full_name || me.username, date: s3today(), status: 'completed', pay_status: 'unpaid',
+      use_tax: !!document.getElementById('rd-ds-tax').checked, created_by: me.full_name || me.username, description: 'بيع مباشر - ' + s3v('rd-ds-wh') + ' - ' + s3v('rd-ds-pay')}).select('id').single();
+    if (t.error) throw t.error;
+    var tp = await db.from('task_products').insert(lines.map(function (l) { return {task_id: t.data.id, name: s3partName(l.part_id), qty: l.qty, price: l.price}; }));
+    if (tp.error) throw tp.error;
+    var r = await s3rpc('parts_dispatch_post', {p_warehouse: s3v('rd-ds-wh'), p_technician: 'بيع مباشر', p_task_id: t.data.id, p_lines: lines.map(function (l) { return {part_id: l.part_id, qty: l.qty}; }), p_client_key: s3key()}, 'rd-ds-msg');
+    toast('تم إنشاء البيع ' + num + ' للعميل ' + name + ' – صُرفت القطع ' + (r.dispatch_num || '')); S3.task = t.data.id; s3open('so');
+  } catch (e) { if (!e.s3) { s3msg('rd-ds-msg', e.message || String(e), true); toast(e.message || String(e), true); } btn.disabled = false; }
+}
+
+/* ---------- parts consumed from technicians' custody, shown on the sales order ---------- */
+(function () {
+  var o = window.s3SoDetail;
+  window.s3SoDetail = async function (id) {
+    var r = await o.apply(this, arguments);
+    var card = document.getElementById('s3-so-card'); if (!card || S3.task !== id) return r;
+    var a = await s3sel('dispatch_assignments', 'qty,part_name,unit,created_at,dispatch_id', function (q) { return q.eq('task_id', id).order('created_at'); });
+    if (!a.length) return r;
+    var dd = await s3sel('dispatches', 'id,dispatch_num,technician_name,status', function (q) { return q.in('id', Array.from(new Set(a.map(function (x) { return x.dispatch_id; })))); });
+    a.forEach(function (x) { x.dispatches = dd.find(function (d) { return d.id === x.dispatch_id; }); });
+    var bd = document.createElement('div'); bd.className = 'bd';
+    bd.innerHTML = '<div class="rd-sec">قطع مستهلكة من عهدة الفنيين</div><div class="s3scroll"><table class="s3t" id="rd-so-custody"><thead><tr><th>الجلسة</th><th>الفني</th><th>القطعة</th><th class="n">الكمية</th><th>الحالة</th></tr></thead><tbody>' +
+      a.map(function (x) { var d = x.dispatches || {}; return '<tr><td>' + s3e(d.dispatch_num || '') + '</td><td>' + s3e(d.technician_name || '') + '</td><td>' + s3e(x.part_name || '') + '</td><td class="n">' + s3n(x.qty) + '</td><td>' + rdPsPill(d.status || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    var hist = card.querySelector('.bd:last-child'); card.insertBefore(bd, hist);
+    return r;
+  };
+})();
+
+/* ---------- approvals and dashboard: custody sessions waiting for confirmation ---------- */
+(function () {
+  var o = window.s3Appr;
+  window.s3Appr = async function () {
+    var r = await o.apply(this, arguments);
+    if (!s3in('finance_roles')) return r;
+    var p = await s3sel('dispatches', 'id,dispatch_num,technician_name,date', function (q) { return q.is('client_key', null).like('dispatch_num', 'DS-2%').eq('status', 'pending_confirm').order('created_at'); });
+    var b = document.getElementById('s3-body'); if (!b) return r;
+    var c = document.createElement('div'); c.className = 's3card'; c.id = 'rd-appr-custody';
+    c.innerHTML = '<h3>جلسات صرف قطع بانتظار التأكيد (' + p.length + ')</h3>' + (p.length ? '<table class="s3t"><thead><tr><th>الجلسة</th><th>الفني</th><th>التاريخ</th><th></th></tr></thead><tbody>' + p.map(function (d) { return '<tr data-d="' + s3e(d.id) + '"><td>' + s3e(d.dispatch_num) + '</td><td>' + s3e(d.technician_name) + '</td><td>' + s3e(d.date) + '</td><td><button class="s3btn alt" onclick="S3.pd=\'' + s3e(d.id) + '\';S3.pF=\'pending_confirm\';s3open(\'parts\')">مراجعة وتأكيد</button></td></tr>'; }).join('') + '</tbody></table>' : '<div class="s3muted">لا توجد جلسات بانتظار التأكيد.</div>');
+    var head = document.getElementById('s3-appr-head'); if (head && head.nextSibling) b.insertBefore(c, head.nextSibling); else b.appendChild(c);
+    return r;
+  };
+})();
 
 /* ===== BrotherCond redesign — shell (navigation, top bar, search, dashboard queue, combined approvals) =====
    Rules this file keeps:
@@ -15417,6 +15656,8 @@ async function s3Checks() {
       {k: 's3:pur', l: 'المشتريات', le: 'Purchases', ic: 'pur', s3: 'pur', show: function () { return vis('ni-pur') || anyG('store_roles|approver_roles|finance_roles'); }},
       {k: 's3:sup', l: 'الموردون والمدفوعات', le: 'Suppliers & payments', ic: 'sup', s3: 'sup', show: function () { return inG('finance_roles'); }},
       {k: 's3:stock', l: 'المخزون والجرد', le: 'Stock & counts', ic: 'stock', s3: 'stock', show: function () { return inG('store_roles'); }},
+      {k: 's3:parts', l: 'عهدة الفنيين وصرف القطع', le: 'Technician parts custody', ic: 'ct', s3: 'parts', show: function () { return anyG('parts_store_roles|finance_roles'); }, badge: 'parts'},
+      {k: 'ds', l: 'اعتماد أوامر الصرف', le: 'Dispatch order approval', ic: 'appr', ni: 'ni-ds'},
       {k: 's3:so', l: 'البيع والصرف والتسليم', le: 'Sales orders & dispatch', ic: 'disp', s3: 'so', show: function () { return vis('ni-disp') || vis('ni-ds') || role() === 'sales' || anyG('store_roles|reservation_override_roles'); }}]},
     {g: 'الخدمة', ge: 'Service', items: [
       {k: 'cases', l: 'الشكاوى', le: 'Complaints', ic: 'cases', ni: 'ni-cases', b: 'cs-badge'},
@@ -15441,13 +15682,14 @@ async function s3Checks() {
   ];
   RD.NAV = NAV;
   var PG2K = {dash: 'dash', mydash: 'dash', tasks: 'tasks', td: 'tasks', nt: 'tasks', plan: 'plan', rep: 'rep', leads: 'leads', cust: 'cust', cd: 'cust', pl: 'pl', cases: 'cases', bk: 'bk', ct: 'ct', fu: 'fu', fb: 'fb',
-    finc: 'finc', fin: 'fin', emp: 'emp', att: 'att', ded: 'ded', pay: 'pay', usr: 'usr', hist: 'hist', appr: 'appr', inv: 's3:stock', np: 's3:stock', pur: 's3:pur', npo: 's3:pur', sup: 's3:sup', sd: 's3:sup', disp: 's3:so', ds: 's3:so'};
+    finc: 'finc', fin: 'fin', emp: 'emp', att: 'att', ded: 'ded', pay: 'pay', usr: 'usr', hist: 'hist', appr: 'appr', inv: 's3:stock', np: 's3:stock', pur: 's3:pur', npo: 's3:pur', sup: 's3:sup', sd: 's3:sup', disp: 's3:parts', ds: 'ds'};
 
   function itemShown(it) {
     if (it.show) return !!it.show();
     return vis(it.ni);
   }
   function badgeOf(it) {
+    if (it.badge === 'parts') return RD.partsCount ? '<span class="rd-bdg' + (RD.partsHot ? ' hot' : '') + '">' + RD.partsCount + '</span>' : '';
     if (it.badge === 'appr') {
       var d = ni('appr-dot'); var n = RD.apprCount || 0;
       if (n) return '<span class="rd-bdg hot">' + n + '</span>';
@@ -15561,14 +15803,25 @@ async function s3Checks() {
   async function loadGroups() {
     if (RD.groups || typeof db === 'undefined' || !cu()) return;
     try { var r = await db.from('s3_settings').select('key,value'); if (!r.error) { RD.groups = {}; (r.data || []).forEach(function (x) { RD.groups[x.key] = x.value; }); if (window.S3 && !S3.groups) S3.groups = RD.groups; } } catch (e) {}
-    soon(); apprCount();
+    soon(); apprCount(); partsCount();
   }
   async function apprCount() {
     if (typeof db === 'undefined' || !cu() || !anyG('approver_roles|finance_roles')) { RD.apprCount = 0; return; }
     try { var r = await db.rpc('s3_approvals', {}); if (!r.error && r.data) { var a = r.data; RD.appr = a; RD.apprCount = a.approver ? (a.purchase_orders || []).filter(function (p) { return !p.mine; }).length + (a.supplier_invoices || []).length + (a.stock_counts || []).length : 0; RD.apprCount += (a.deferred_revenue_ready || []).length; } } catch (e) {}
     soon();
   }
-  RD.apprCount = 0; RD.refreshAppr = apprCount;
+  async function partsCount() {
+    if (typeof db === 'undefined' || !cu() || !anyG('parts_store_roles|finance_roles')) { RD.partsCount = 0; return; }
+    try {
+      var fin = inG('finance_roles'), store = inG('parts_store_roles');
+      var st = fin && !store ? ['pending_confirm'] : store && !fin ? ['open'] : ['open', 'pending_confirm'];
+      var r = await db.from('dispatches').select('status').is('client_key', null).like('dispatch_num', 'DS-2%').eq('dispatch_type', 'عادي').in('status', st);
+      var rows = r.data || []; RD.partsCount = rows.length; RD.partsHot = fin && rows.some(function (x) { return x.status === 'pending_confirm'; });
+      RD.partsPending = rows.filter(function (x) { return x.status === 'pending_confirm'; }).length; RD.partsOpen = rows.filter(function (x) { return x.status === 'open'; }).length;
+    } catch (e) {}
+    soon();
+  }
+  RD.apprCount = 0; RD.refreshAppr = function () { apprCount(); partsCount(); };
 
   /* ---------- wrap the old navigation so the new sidebar always shows where you are ---------- */
   function wrap() {
@@ -15656,6 +15909,9 @@ async function s3Checks() {
         if (!rs.error && rs.count) add('disp', 'أجهزة محجوزة بانتظار الصرف (' + rs.count + ')', 'طلبات بيع مؤكدة لم تُصرف بعد', 'الصرف', function () { S3.task = rs.data[0] && rs.data[0].task_id; s3open('so'); });
       }
     } catch (e) {}
+    await partsCount();
+    if (inG('finance_roles') && RD.partsPending) add('ct', 'جلسات صرف قطع بانتظار تأكيدك (' + RD.partsPending + ')', 'تأكيدها يحمّل تكلفة المستهلك على الطلبات', 'مراجعة', function () { S3.pF = 'pending_confirm'; s3open('parts'); }, 'wait');
+    if (inG('parts_store_roles') && RD.partsOpen) add('ct', 'جلسات صرف مفتوحة مع الفنيين (' + RD.partsOpen + ')', 'سجّل الاستهلاك على الطلبات وأرجع الباقي ثم أرسلها للتأكيد', 'فتح', function () { S3.pF = 'open'; s3open('parts'); });
     var lg = [['cs-badge', 'cases', 'شكاوى مفتوحة', 'ni-cases'], ['ld-badge', 'leads', 'عملاء محتملون يحتاجون متابعة', 'ni-leads'], ['bk-badge', 'bk', 'طلبات حجز جديدة', 'ni-bk'], ['ct-badge', 'ct', 'عقود صيانة تحتاج إجراء', 'ni-ct'], ['finc-badge', 'fin', 'مركز المالية: بنود تنتظرك', 'ni-finc'], ['pl-badge', 'fin', 'قائمة الأسعار: طلبات بانتظارك', 'ni-pl']];
     lg.forEach(function (x) { var b = ni(x[0]); if (b && b.style.display !== 'none' && b.textContent.trim() && vis(x[3])) add(x[1], x[2] + ' (' + b.textContent.trim() + ')', '', 'فتح', function () { ni(x[3]).click(); }); });
     var ad = ni('appr-dot'); if (ad && ad.style.display !== 'none' && vis('ni-appr')) add('appr', 'طلبات تسعير أو عروض أسعار بانتظارك', '', 'الموافقات', function () { s3open('appr'); }, 'wait');
@@ -15730,10 +15986,19 @@ async function s3Checks() {
     wrap(); arabicFirst(); palBuild();
     try { new MutationObserver(tick).observe(ni('app'), {attributes: true, attributeFilter: ['class']}); } catch (e) {}
     setInterval(tick, 1500); tick();
-    setInterval(function () { if (cu()) apprCount(); }, 120000);
+    setInterval(function () { if (cu()) { apprCount(); partsCount(); } }, 120000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* fix: «مسح الفلاتر» on the orders page calls clearTaskFilters(), which the original code never defined (also broken in LIVE) */
+if (typeof window.clearTaskFilters !== 'function') {
+  window.clearTaskFilters = function () {
+    ['tq', 'tfd', 'ttd'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = ''; });
+    ['tft', 'tfb', 'tfs'].forEach(function (id) { var e = document.getElementById(id); if (e) e.selectedIndex = 0; });
+    try { if (typeof loadTasks === 'function') loadTasks(); } catch (e) {}
+  };
+}
 </script></body>
 </html>
 <script>
