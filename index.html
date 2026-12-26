@@ -711,6 +711,17 @@ body>div[style*="position:fixed"][style*="inset"]>div,body>div[style*="position:
 @media print{.sb,.tb,#s3-testbar,#bc-bnav,.rd-dw,.rd-pal{display:none!important}.ct{padding:0}}
 /* fix: the customer profile layer hides the first row of #cdcard, which in «عميل جديد» is the name/phone row */
 #cdp-ov #cdcard>div.r3:first-child:has(#acn){display:grid!important}
+
+/* technician custody: part of total stock, visibly not a physical warehouse */
+.s3t th.rd-cust,.s3t td.rd-cust{background:#FFF8EB;color:#7A4B00;border-inline:1px dashed #E8C27A}
+
+/* finance vouchers */
+.rd-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px 18px;margin-bottom:12px}
+.rd-kv div{display:flex;flex-direction:column;gap:2px}.rd-kv span{font-size:12px;color:var(--rd-mut,#667085)}.rd-kv b{font-weight:600}
+.rd-log{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.rd-fj-line select,.rd-fj-line input{font:inherit;padding:7px;border:1px solid #D0D5DD;border-radius:8px;background:#fff}
+#rd-fj-tbl tfoot td,#rd-fe-tbl tfoot td,#rd-fj-lines tfoot td{background:#F9FAFB}
+@media (max-width:760px){.rd-fj-line select{min-width:150px!important}}
 </style></head>
 <body><div id="s3-testbar" role="status">TEST · brothercond-stage3-test (wkjhnsbyielaqrygcumo) · بيانات تجريبية – ليست الإنتاج</div>
 <style id="bc-intro-css">
@@ -14602,12 +14613,7 @@ async function s3Ledger() {
     entries.map(function (e) { var rev = e.reversed_by_id; return '<tr><td>' + s3e(e.entry_num) + '</td><td>' + s3e(e.entry_date) + '</td><td>' + s3e(e.description) + '</td><td>' + s3e(e.source) + '</td><td class="n">' + s3n(e.total_debit, 2) + '</td><td>' + (rev ? s3pill('reversed') : e.reverses_id ? s3pill('reversal') : s3pill('posted')) + '</td><td>' +
       (!rev && !e.reverses_id && s3in('approver_roles') && /^manual/.test(e.source || '') ? '<input id="s3-jr-' + s3e(e.id) + '" placeholder="سبب العكس" style="width:110px"> <button class="s3btn warn" data-j="' + s3e(e.id) + '" onclick="s3JournalReverse(this.dataset.j)">عكس</button>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table></div><div class="s3msg" id="s3-jl-msg"></div></div>';
-  if (s3in('approver_roles')) {
-    var ac = S3.accts.filter(function (a) { return a.is_postable && a.active; }).map(function (a) { return '<option value="' + s3e(a.code) + '">' + s3e(a.code + ' ' + a.name) + '</option>'; }).join('');
-    h += '<div class="s3card"><h3>قيد يدوي (TEST)</h3><div class="s3row"><label>التاريخ<input id="s3-me-date" type="date" value="' + s3today() + '"></label><label>البيان<input id="s3-me-desc" value="TEST قيد يدوي"></label></div>' +
-      [0, 1].map(function (i) { return '<div class="s3row"><label>الحساب<select id="s3-me-acct-' + i + '">' + ac + '</select></label><label>مدين<input id="s3-me-d-' + i + '" type="number" step="any" style="width:100px"></label><label>دائن<input id="s3-me-c-' + i + '" type="number" step="any" style="width:100px"></label></div>'; }).join('') +
-      '<button class="s3btn" id="s3-me-save" onclick="s3ManualEntry()">ترحيل القيد</button><div class="s3msg" id="s3-me-msg"></div></div>';
-  }
+  h += '<div class="s3card" id="s3-me-moved"><h3>القيود اليدوية</h3><p class="s3muted">تُسجَّل القيود اليدوية والمصروفات الآن من «القيود اليومية» و«تسجيل المصروفات»، وتمر بالمراجعة والاعتماد في «مراجعة وترحيل» قبل ترحيلها هنا.</p><button class="s3btn" onclick="if(window.RD&&RD.open)RD.open(\'s3:jv\')">فتح القيود اليومية</button></div>';
   document.getElementById('s3-body').innerHTML = h;
 }
 async function s3AcctLedger(code) {
@@ -14898,7 +14904,7 @@ function s3open(tab) {
   document.getElementById('s3-tabs').innerHTML = '';
   document.getElementById('s3-body').innerHTML = '<div class="s3muted" style="padding:30px 0">جارٍ التحميل…</div>';
   var t = S3.tab;
-  s3boot().then(function () { return ({appr: s3Appr, pur: s3Pur, sup: s3Sup, stock: s3Stock, so: s3So, cust: s3Cust, acct: s3Acct, ledger: s3Ledger, checks: s3Checks, parts: s3Parts})[t](); })
+  s3boot().then(function () { return ({appr: s3Appr, pur: s3Pur, sup: s3Sup, stock: s3Stock, so: s3So, cust: s3Cust, acct: s3Acct, ledger: s3Ledger, checks: s3Checks, parts: s3Parts, jv: s3Jv, exp: s3Exp, rev: s3Rev})[t](); })
     .then(function () { rdHeaderFor(t); if (t === 'appr' && window.RD && RD.afterAppr) RD.afterAppr(); if (window.RD) { RD.soon(); if (t === 'appr') RD.refreshAppr(); } })
     .catch(function (e) { document.getElementById('s3-body').innerHTML = '<div class="s3card">' + rdNext('bad', 'تعذّر فتح هذه الصفحة', '<br>' + s3e(e.message)) + '</div>'; });
 }
@@ -15142,7 +15148,9 @@ async function s3Stock() {
   var moves = await s3sel('stock_movements', 'move_num,move_date,item_kind,item_id,warehouse,qty,unit_cost,value,move_type,source,created_by_name', function (q) { return q.order('at', {ascending: false}).limit(60); });
   var awaiting = S3.inv.filter(function (x) { return (+x.qty) !== 0 && !items.some(function (s) { return s.item_kind === 'ac' && s.item_id === x.id; }); }).length +
     S3.parts.filter(function (x) { return (+x.qty) !== 0 && !items.some(function (s) { return s.item_kind === 'part' && s.item_id === x.id; }); }).length;
-  var whs = S3.wh.map(function (w) { return w.name; });
+  // technician custody is part of total stock but not a physical warehouse: shown in its own column, never in "available"
+  var CUST = 'عهدة الفنيين', whs = S3.wh.map(function (w) { return w.name; }).filter(function (w) { return w !== CUST; });
+  var custOf = function (s) { var b = bals.find(function (x) { return x.item_id === s.item_id && x.warehouse === CUST; }); return b ? +b.qty : 0; };
   var live = items.filter(function (s) { return +s.qty !== 0 || +s.reserved !== 0; });
   var val = live.reduce(function (a, s) { return a + (+s.value || 0); }, 0), res = live.reduce(function (a, s) { return a + (+s.reserved || 0); }, 0);
   var q = S3.stockQ || '', k = S3.stockK || 'all';
@@ -15150,14 +15158,14 @@ async function s3Stock() {
   var h = rdPH(RD_SEC.stock[0], RD_SEC.stock[1], acts);
   h += '<div class="rd-sub"><button type="button" onclick="rdLegacy(\'inv\')">كتالوج الأصناف والأسعار</button></div>';
   h += '<div class="rd-kpis">' + rdKpi('أصناف لها رصيد', live.length, '', 'أصناف تحركت من خلال الاستلام أو الجرد.') + rdKpi('قيمة المخزون', s3n(val, 2), 'ج.م بالمتوسط المرجّح', 'تطابق حسابات المخزون في «الحسابات والتقارير».') +
-    rdKpi('وحدات محجوزة لطلبات بيع', s3n(res), '', 'تُخصم من المتاح حتى الصرف أو التحرير.') + rdKpi('أصناف تنتظر الرصيد الافتتاحي', '<span id="s3-awaiting">' + awaiting + '</span>', '', 'لا تتحرك قبل اعتماد الرصيد الافتتاحي (قرار منفصل).') + '</div>';
+    rdKpi('مع الفنيين (عهدة)', s3n(live.reduce(function (a, s) { return a + custOf(s); }, 0)), 'قيمتها ' + s3n(live.reduce(function (a, s) { return a + (+s.qty ? custOf(s) * (+s.value) / (+s.qty) : 0); }, 0), 2) + ' ج.م', 'ضمن إجمالي المخزون وقيمته، لكنها ليست في المخازن ولا تدخل في المتاح.') + rdKpi('وحدات محجوزة لطلبات بيع', s3n(res), '', 'تُخصم من المتاح حتى الصرف أو التحرير.') + rdKpi('أصناف تنتظر الرصيد الافتتاحي', '<span id="s3-awaiting">' + awaiting + '</span>', '', 'لا تتحرك قبل اعتماد الرصيد الافتتاحي (قرار منفصل).') + '</div>';
   h += '<div class="s3card" id="s3-stock-bal"><h3>الأرصدة</h3><div class="rd-tools">' + rdQ('rd-st-q', 'بحث باسم الصنف أو الموديل', q, '') +
     '<div class="rd-chips" style="margin:0" role="group" aria-label="النوع">' + [['all', 'الكل'], ['ac', 'أجهزة'], ['part', 'قطع غيار']].map(function (c) { return '<button type="button" class="rd-chip' + (k === c[0] ? ' on' : '') + '" aria-pressed="' + (k === c[0]) + '" onclick="S3.stockK=\'' + c[0] + '\';rdStockFilter()">' + c[1] + '</button>'; }).join('') + '</div></div>' +
-    '<div class="s3scroll"><table class="s3t"><thead><tr><th>الصنف</th><th class="n">الكمية</th><th class="n">محجوز</th><th class="n">متاح</th><th class="n">القيمة</th><th class="n">متوسط التكلفة</th>' +
+    '<div class="s3scroll"><table class="s3t"><thead><tr><th>الصنف</th><th class="n" title="المخازن الفعلية + عهدة الفنيين">الإجمالي (يشمل العهدة)</th><th class="n">في المخازن</th><th class="n rd-cust" title="قطع مع الفنيين – ليست مخزناً فعلياً">مع الفنيين (عهدة)</th><th class="n">محجوز</th><th class="n">متاح</th><th class="n">القيمة</th><th class="n">متوسط التكلفة</th>' +
     whs.map(function (w) { return '<th class="n">' + s3e(w) + '</th>'; }).join('') + '</tr></thead><tbody>' +
     live.map(function (s) {
       var nm = s3itemName(s.item_kind, s.item_id);
-      return '<tr data-item="' + s3e(s.item_id) + '" data-kind="' + s3e(s.item_kind) + '" data-name="' + s3e(String(nm).toLowerCase()) + '"><td>' + s3e(nm) + ' <span class="s3muted">' + (s.item_kind === 'ac' ? 'جهاز' : 'قطعة') + '</span></td><td class="n">' + s3n(s.qty) + '</td><td class="n">' + s3n(s.reserved) + '</td><td class="n"><b>' + s3n((+s.qty) - (+s.reserved)) +
+      return '<tr data-item="' + s3e(s.item_id) + '" data-kind="' + s3e(s.item_kind) + '" data-name="' + s3e(String(nm).toLowerCase()) + '"><td>' + s3e(nm) + ' <span class="s3muted">' + (s.item_kind === 'ac' ? 'جهاز' : 'قطعة') + '</span></td><td class="n">' + s3n(s.qty) + '</td><td class="n">' + s3n((+s.qty) - custOf(s)) + '</td><td class="n rd-cust">' + (custOf(s) ? s3n(custOf(s)) : '-') + '</td><td class="n">' + s3n(s.reserved) + '</td><td class="n"><b>' + s3n((+s.qty) - custOf(s) - (+s.reserved)) +
         '</b></td><td class="n">' + s3n(s.value, 2) + '</td><td class="n">' + (+s.qty ? s3n((+s.value) / (+s.qty), 2) : '-') + '</td>' +
         whs.map(function (w) { var b = bals.find(function (x) { return x.item_id === s.item_id && x.warehouse === w; }); return '<td class="n">' + s3n(b ? b.qty : 0) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table></div>' + (live.length ? '' : '<div class="rd-empty"><b>لا توجد أرصدة بعد</b>الكميات تدخل المخزون فقط من خلال استلام أوامر الشراء أو الجرد المعتمد.</div>') + '</div>';
@@ -15376,7 +15384,7 @@ function rdPMatch(d, f) {
 }
 function rdPFilter(f) { S3.pF = f; s3Parts(); }
 async function s3Parts() {
-  var store = s3in('parts_store_roles'), fin = s3in('finance_roles');
+  var store = s3in('custody_issue_roles'), fin = s3in('custody_confirm_roles');
   if (!store && !fin) { document.getElementById('s3-body').innerHTML = rdPH(RD_SEC.parts[0], RD_SEC.parts[1]) + '<div class="s3card">' + rdNext('', 'هذه الصفحة لأمين المخزن والمالية', '') + '</div>'; return; }
   var f = S3.pF || 'open', old = !!S3.pOld;
   var ds = await s3sel('dispatches', 'id,dispatch_num,technician_name,date,status,dispatch_type,warehouse,notes,created_by,created_at,client_key,customer_name,task_num',
@@ -15384,8 +15392,10 @@ async function s3Parts() {
   var st = null; try { st = await s3rpc('parts_custody_status', {}); } catch (e) {}
   var cnt = {}; RD_PF.forEach(function (c) { cnt[c[0]] = ds.filter(function (d) { return rdPMatch(d, c[0]); }).length; });
   var list = ds.filter(function (d) { return old || rdPMatch(d, f); });
-  var canSell = store && fin; // direct sale creates the customer and the order: store roles that may also create customers (database rule no_parts_manager)
-  var acts = (store ? rdBtn('صرف جديد للفني', "rdPNew()", '', 'rd-open-pi') : '') + (canSell ? rdBtn('بيع مباشر لقطع غيار', "rdDwOpen('ds')", 'alt', 'rd-open-ds') : '');
+  // LIVE: direct sale is part of «+ New Dispatch» (owner and parts_manager). parts_manager is stopped by the existing customer rule
+  // (no_parts_manager), kept as instructed, so the button is the owner's and parts_manager sees why it is not there.
+  var canSell = store && fin, pmNote = s3role() === 'parts_manager';
+  var acts = (store ? rdBtn('صرف جديد للفني', "rdPNew()", '', 'rd-open-pi') : '') + (canSell ? rdBtn('بيع مباشر لقطع غيار', "rdDwOpen('ds')", 'alt', 'rd-open-ds') : '') + (pmNote ? '<span class="s3muted" id="rd-ds-pm-note" style="align-self:center">البيع المباشر: إنشاء العملاء غير متاح لدور مدير قطع الغيار (قيد قائم)، فيسجّله المالك.</span>' : '');
   var h = rdPH(RD_SEC.parts[0], RD_SEC.parts[1], acts);
   var inC = 0, pend = 0; ((st && st.rows) || []).forEach(function (r) { inC += rdNum(r.in_custody); pend += rdNum(r.assigned_pending); });
   h += '<div class="rd-kpis">' + rdKpi('جلسات مفتوحة مع الفنيين', cnt.open, '', 'تحتاج توزيع المستهلك على الطلبات وإرجاع الباقي.') + rdKpi('بانتظار التأكيد', cnt.pending_confirm, '', 'يؤكدها المالك أو المالية.') +
@@ -15452,7 +15462,7 @@ async function rdPDetail(id) {
   if (!d) { box.innerHTML = '<div class="rd-panel"><div class="rd-empty"><b>لم يُعثر على الجلسة</b></div></div>'; return; }
   var items = await s3sel('dispatch_items', 'id,part_id,part_name,unit,qty_out,qty_returned,cost_per_unit', function (q) { return q.eq('dispatch_id', id).order('created_at'); });
   var asg = await s3sel('dispatch_assignments', 'id,dispatch_item_id,task_id,task_num,customer_name,qty,part_name,unit,created_at', function (q) { return q.eq('dispatch_id', id).order('created_at'); });
-  var isNew = /^DS-\d{4}-/.test(d.dispatch_num || ''), store = s3in('parts_store_roles'), fin = s3in('finance_roles'), owner = s3role() === 'owner';
+  var isNew = /^DS-\d{4}-/.test(d.dispatch_num || ''), store = s3in('custody_issue_roles'), fin = s3in('custody_confirm_roles'), owner = s3role() === 'owner';
   var A = {}; asg.forEach(function (a) { A[a.dispatch_item_id] = (A[a.dispatch_item_id] || 0) + rdNum(a.qty); });
   var rem = function (it) { return rdNum(it.qty_out) - rdNum(it.qty_returned) - (A[it.id] || 0); };
   var leftAll = items.reduce(function (s, it) { return s + rem(it); }, 0);
@@ -15466,7 +15476,7 @@ async function rdPDetail(id) {
     else if (S === 'cancelled') nx = rdNext('bad', 'الجلسة ملغاة', s3e(d.notes || ''));
     else if (S === 'open' && leftAll > 0) nx = store ? rdNext('wait', 'الخطوة التالية: سجّل ما استهلكه الفني على كل طلب، ثم أرجع الباقي', 'متبقٍ في العهدة ' + s3n(leftAll) + '. لا يمكن الإرسال للتأكيد قبل أن يصبح صفراً.') : rdNext('', 'مع الفني', 'متبقٍ في العهدة ' + s3n(leftAll) + '.');
     else if (S === 'open') nx = store ? rdNext('wait', 'كل القطع موزعة أو مرتجعة: أرسل الجلسة للتأكيد', 'بعد الإرسال لا يمكن التعديل.') : rdNext('', 'جاهزة للإرسال', '');
-    else if (S === 'pending_confirm') nx = fin ? rdNext('wait', 'قرارك مطلوب: أكّد الجلسة', 'التأكيد يخصم المستهلك من العهدة ويحمّل تكلفته على كل طلب بقيد واحد.') : rdNext('wait', 'بانتظار التأكيد', 'يؤكدها المالك أو المالية.');
+    else if (S === 'pending_confirm') nx = fin ? rdNext('wait', 'قرارك مطلوب: أكّد الجلسة', 'التأكيد يخصم المستهلك من العهدة ويحمّل تكلفته على كل طلب بقيد واحد.') : rdNext('wait', 'بانتظار التأكيد', 'يؤكدها المالك أو المالية أو المدير المالي (كما في النظام الحالي).');
     else nx = rdNext('ok', 'جلسة مؤكدة', 'المستهلك محمّل على الطلبات، والمرتجع في المخزن.');
   } else if (T === 'عهدة') {
     steps = [['الصرف للفني', 'done'], ['مع الفني', S === 'open' || S === 'partial' ? 'cur' : 'done'], ['مرتجع كامل', S === 'returned' ? 'done' : '']];
@@ -15577,7 +15587,7 @@ async function rdDsSave() {
   var o = window.s3Appr;
   window.s3Appr = async function () {
     var r = await o.apply(this, arguments);
-    if (!s3in('finance_roles')) return r;
+    if (!s3in('custody_confirm_roles')) return r;
     var p = await s3sel('dispatches', 'id,dispatch_num,technician_name,date', function (q) { return q.is('client_key', null).like('dispatch_num', 'DS-2%').eq('status', 'pending_confirm').order('created_at'); });
     var b = document.getElementById('s3-body'); if (!b) return r;
     var c = document.createElement('div'); c.className = 's3card'; c.id = 'rd-appr-custody';
@@ -15586,6 +15596,280 @@ async function rdDsSave() {
     return r;
   };
 })();
+
+/* ===== Finance vouchers – restored from the original TEST finance system (fahmyamr552-gif/test be6ab53):
+   «القيود اليومية» (jvSave/renderJournal), «تسجيل مصروف» (saveExpense) and «مراجعة وترحيل» (loadReviewDrafts),
+   rebuilt on the Stage 3 engine (U21): every action is a database function, posting goes through fin_post once,
+   posted entries are reversed, never edited or deleted. Workflow: مسودة → إرسال → مراجعة → اعتماد → ترحيل.
+   The database decides who may do what (jv_prepare_roles, jv_review_roles, jv_approve_roles; the preparer never
+   reviews, approves or posts their own entry). */
+RD_SEC.jv = ['القيود اليومية', 'تسجيل قيد يومية: كل قيد لازم يتوازن – إجمالي المدين = إجمالي الدائن. يُحفظ مسودة، ثم يُرسل للمراجعة، ثم يُعتمد ويُرحّل.'];
+RD_SEC.exp = ['تسجيل المصروفات', 'سجّل المصروف وطريقة دفعه ومستنده؛ يُحفظ مسودة ثم يُرسل للمراجعة والاعتماد قبل ترحيله لدفتر الأستاذ.'];
+RD_SEC.rev = ['مراجعة وترحيل', 'قائمة عمل القيود والمصروفات المُرسلة: راجِع، أعِد للتصحيح، اعتمد ثم رحّل. لا يراجع أو يعتمد أحد ما أعدّه بنفسه.'];
+var FJ_ST = {draft: 'مسودة', submitted: 'بانتظار المراجعة', reviewed: 'تمت المراجعة – بانتظار الاعتماد', approved: 'معتمد – بانتظار الترحيل', posted: 'مُرحّل', returned: 'مُعاد للتصحيح', cancelled: 'ملغى'};
+var FJ_TONE = {draft: '', submitted: 'wait', reviewed: 'info', approved: 'info', posted: 'ok', returned: 'bad', cancelled: 'bad'};
+var FJ_EV = {created: 'أُنشئ', edited: 'عُدّل', submitted: 'أُرسل للمراجعة', reviewed: 'رُوجع', approved: 'اعتُمد', returned: 'أُعيد للتصحيح', posted: 'رُحّل', cancelled: 'أُلغي', reversed: 'عُكس'};
+var FJ_PM = {cash: 'نقدي', bank: 'إيداع بنكي', transfer: 'تحويل بنكي', cheque: 'شيك', card: 'بطاقة'};
+function fjPill(st, rev) { if (rev) return '<span class="s3pill bad" data-st="reversed">مُرحّل ثم عُكس</span>'; return '<span class="s3pill ' + (FJ_TONE[st] == null ? 'wait' : FJ_TONE[st]) + '" data-st="' + s3e(st) + '">' + s3e(FJ_ST[st] || st) + '</span>'; }
+function fjMoney(v) { var x = Math.round((parseFloat(v) || 0) * 100) / 100; return x.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function fjAmt(v) { var x = parseFloat(v); return x ? fjMoney(x) : '—'; }
+async function fjAccounts() { if (!S3.fjAcc) S3.fjAcc = (await s3rpc('fin_jv_accounts', {})) || []; return S3.fjAcc; }
+function fjAcctOpts(list, sel) {
+  var T = {asset: 'الأصول', liability: 'الالتزامات', equity: 'حقوق الملكية', revenue: 'الإيرادات', expense: 'المصروفات'}, g = {};
+  list.forEach(function (a) { (g[a.type] = g[a.type] || []).push(a); });
+  return '<option value="">— اختر الحساب —</option>' + Object.keys(T).filter(function (k) { return g[k]; }).map(function (k) {
+    return '<optgroup label="' + T[k] + '">' + g[k].map(function (a) { return '<option value="' + s3e(a.code) + '"' + (a.code === sel ? ' selected' : '') + '>' + s3e(a.code + ' · ' + a.name) + '</option>'; }).join('') + '</optgroup>'; }).join('');
+}
+function fjSteps(v) {
+  var order = ['draft', 'submitted', 'reviewed', 'approved', 'posted'], i = order.indexOf(v.status === 'returned' ? 'draft' : v.status);
+  return rdSteps([['مسودة'], ['إرسال'], ['مراجعة'], ['اعتماد'], ['ترحيل']].map(function (s, k) { return [s[0], v.status === 'cancelled' ? '' : k < i || (k === i && v.status === 'posted') ? 'done' : k === i ? 'cur' : '']; }));
+}
+
+/* ---------- list screens (journal / expense) ---------- */
+var FJ_F = [['all', 'الكل'], ['draft', 'مسودات'], ['returned', 'مُعادة للتصحيح'], ['queue', 'قيد المراجعة والاعتماد'], ['posted', 'مُرحّلة'], ['reversed', 'معكوسة'], ['cancelled', 'ملغاة']];
+async function s3Jv() { return fjScreen('journal'); }
+async function s3Exp() { return fjScreen('expense'); }
+async function s3Rev() { return fjQueue(); }
+function fjFilter(f) { S3.fjF = f; S3.fjSel = null; RD_FJ_RENDER(); }
+var RD_FJ_RENDER = function () {};
+async function fjScreen(kind) {
+  RD_FJ_RENDER = function () { fjScreen(kind); };
+  var sec = kind === 'expense' ? RD_SEC.exp : RD_SEC.jv, f = S3.fjF || 'all';
+  var L = await s3rpc('fin_jv_list', {p_status: f, p_from: S3.fjFrom || null, p_to: S3.fjTo || null, p_search: S3.fjQ || null, p_kind: kind, p_limit: 300});
+  var all = await s3rpc('fin_jv_list', {p_status: 'all', p_kind: kind, p_limit: 1000});
+  var cnt = {}; FJ_F.forEach(function (c) { cnt[c[0]] = 0; });
+  (all.rows || []).forEach(function (r) { cnt.all++; if (cnt[r.status] != null) cnt[r.status]++; if (['submitted', 'reviewed', 'approved'].indexOf(r.status) >= 0) cnt.queue++; if (r.reversed) cnt.reversed++; });
+  var acts = L.can_prepare ? rdBtn(kind === 'expense' ? 'مصروف جديد' : 'قيد يومية جديد', "fjNew('" + kind + "')", '', 'rd-fj-new') : '';
+  var h = rdPH(sec[0], sec[1], acts);
+  var month = s3today().slice(0, 7), postedM = (all.rows || []).filter(function (r) { return r.status === 'posted' && String(r.entry_date).slice(0, 7) === month; });
+  h += '<div class="rd-kpis">' + rdKpi('مسوداتي', (all.rows || []).filter(function (r) { return r.mine && (r.status === 'draft' || r.status === 'returned'); }).length, '', 'تُعدَّل وتُرسل للمراجعة.') +
+    rdKpi('قيد المراجعة والاعتماد', cnt.queue, '', 'تظهر في «مراجعة وترحيل».') +
+    rdKpi('مُرحّل هذا الشهر', postedM.length, fjMoney(postedM.reduce(function (a, r) { return a + (+r.total || 0); }, 0)) + ' ج.م', 'قيود دخلت دفتر الأستاذ وميزان المراجعة.') +
+    rdKpi('مُعاد للتصحيح', cnt.returned, '', 'رجع من المراجع أو المعتمد مع سبب.') + '</div>';
+  h += rdChips(FJ_F.map(function (c) { return [c[0], c[1], cnt[c[0]]]; }), f, 'fjFilter');
+  h += '<div class="rd-split' + (S3.fjSel ? ' has-sel' : '') + '"><div class="rd-list"><div class="rd-tools">' + rdQ('rd-fj-q', 'بحث: رقم، مرجع، بيان، حساب، مُعِد', S3.fjQ, 'fjSearch()') +
+    '<label class="s3muted" style="display:flex;gap:6px;align-items:center">من<input type="date" id="rd-fj-from" value="' + s3e(S3.fjFrom || '') + '" onchange="fjSearch()"></label><label class="s3muted" style="display:flex;gap:6px;align-items:center">إلى<input type="date" id="rd-fj-to" value="' + s3e(S3.fjTo || '') + '" onchange="fjSearch()"></label>' +
+    '<button type="button" class="s3btn alt" onclick="fjSearch()">بحث</button>' + (S3.fjQ || S3.fjFrom || S3.fjTo ? '<button type="button" class="s3btn alt" onclick="S3.fjQ=S3.fjFrom=S3.fjTo=null;RD_FJ_RENDER()">مسح</button>' : '') + '</div>' +
+    fjTable(L.rows || [], kind) + '</div><div id="rd-fj-detail">' + (S3.fjSel ? '<div class="rd-panel"><div class="rd-empty">جارٍ التحميل…</div></div>' : '') + '</div></div>';
+  if (L.can_prepare) h += fjDrawer(kind);
+  document.getElementById('s3-body').innerHTML = h;
+  if (S3.fjSel) fjDetail(S3.fjSel);
+  if (window.RD && RD.fjRefresh) RD.fjRefresh();
+}
+function fjSearch() { S3.fjQ = (document.getElementById('rd-fj-q') || {}).value || null; S3.fjFrom = (document.getElementById('rd-fj-from') || {}).value || null; S3.fjTo = (document.getElementById('rd-fj-to') || {}).value || null; S3.fjSel = null; RD_FJ_RENDER(); }
+function fjTable(rows, kind) {
+  return '<div class="s3scroll" style="background:#fff"><table class="s3t" id="rd-fj-list"><thead><tr><th>الرقم</th><th>التاريخ</th><th>البيان</th><th class="n">القيمة</th><th>الحالة</th><th>أعدّه</th></tr></thead><tbody>' +
+    (rows.length ? rows.map(function (r) {
+      return '<tr data-j="' + s3e(r.id) + '" class="' + (S3.fjSel === r.id ? 'sel' : '') + '" style="cursor:pointer" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="S3.fjSel=\'' + s3e(r.id) + '\';RD_FJ_RENDER()">' +
+        '<td><b class="rd-ltr" style="display:inline-block">' + s3e(r.num) + '</b>' + (r.entry_num && r.entry_num !== r.num ? '<div class="s3muted rd-ltr">' + s3e(r.entry_num) + '</div>' : '') + (r.kind === 'old_manual' ? '<div class="s3muted">قيد يدوي سابق</div>' : '') + '</td>' +
+        '<td>' + s3e(r.entry_date) + '</td><td>' + s3e(r.description || '') + (r.reference ? '<div class="s3muted">مرجع: ' + s3e(r.reference) + '</div>' : '') + (r.status === 'returned' && r.return_reason ? '<div class="s3muted" style="color:#B42318">سبب الإعادة: ' + s3e(r.return_reason) + '</div>' : '') + '</td>' +
+        '<td class="n">' + fjMoney(r.total) + (r.balanced ? '' : ' <span class="s3pill bad">غير متوازن</span>') + '</td><td>' + fjPill(r.status, r.reversed) + '</td><td>' + s3e(r.created_by_name || '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="6"><div class="rd-empty"><b>لا توجد قيود هنا</b>' + (kind === 'expense' ? 'ابدأ بـ «مصروف جديد».' : 'ابدأ بـ «قيد يومية جديد».') + '</div></td></tr>') + '</tbody></table></div>';
+}
+
+/* ---------- review queue ---------- */
+var FJ_Q = [['submitted', 'بانتظار المراجعة'], ['reviewed', 'بانتظار الاعتماد'], ['approved', 'بانتظار الترحيل'], ['returned', 'مُعادة للتصحيح'], ['posted', 'مُرحّلة مؤخراً']];
+function fjQFilter(f) { S3.fjQF = f; S3.fjSel = null; fjQueue(); }
+async function fjQueue() {
+  RD_FJ_RENDER = function () { fjQueue(); };
+  var f = S3.fjQF || 'submitted';
+  var all = await s3rpc('fin_jv_list', {p_status: 'all', p_limit: 1000});
+  var rows = (all.rows || []).filter(function (r) { return r.kind !== 'old_manual'; });
+  var cnt = {}; FJ_Q.forEach(function (c) { cnt[c[0]] = rows.filter(function (r) { return r.status === c[0]; }).length; });
+  var list = rows.filter(function (r) { return r.status === f; }).slice(0, f === 'posted' ? 50 : 500);
+  var h = rdPH(RD_SEC.rev[0], RD_SEC.rev[1], (all.can_prepare ? rdBtn('قيد يومية جديد', "RD.open('s3:jv')", 'alt') + rdBtn('مصروف جديد', "RD.open('s3:exp')", 'alt') : ''));
+  var mineToAct = rows.filter(function (r) { return !r.mine && ((r.status === 'submitted' && all.can_review) || ((r.status === 'reviewed' || r.status === 'approved') && all.can_approve)); }).length;
+  h += '<div class="rd-kpis">' + rdKpi('ينتظر إجراءك', mineToAct, '', all.can_approve ? 'مراجعة أو اعتماد أو ترحيل قيود أعدّها غيرك.' : 'مراجعة قيود أعدّها غيرك.') +
+    rdKpi('بانتظار المراجعة', cnt.submitted) + rdKpi('بانتظار الاعتماد', cnt.reviewed) + rdKpi('بانتظار الترحيل', cnt.approved) + '</div>';
+  if (!all.can_approve) h += rdNext('info', 'الاعتماد والترحيل للمالك أو المدير المالي', 'يمكنك مراجعة القيود التي أعدّها غيرك أو إعادتها للتصحيح.');
+  h += rdChips(FJ_Q.map(function (c) { return [c[0], c[1], cnt[c[0]]]; }), f, 'fjQFilter');
+  h += '<div class="rd-split' + (S3.fjSel ? ' has-sel' : '') + '"><div class="rd-list"><div class="s3scroll" style="background:#fff"><table class="s3t" id="rd-fj-queue"><thead><tr><th>الرقم</th><th>النوع</th><th>التاريخ</th><th>البيان</th><th class="n">القيمة</th><th>أعدّه</th><th>راجعه</th><th>اعتمده</th><th>رحّله</th></tr></thead><tbody>' +
+    (list.length ? list.map(function (r) {
+      return '<tr data-j="' + s3e(r.id) + '" class="' + (S3.fjSel === r.id ? 'sel' : '') + '" style="cursor:pointer" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="S3.fjSel=\'' + s3e(r.id) + '\';fjQueue()">' +
+        '<td><b class="rd-ltr" style="display:inline-block">' + s3e(r.num) + '</b></td><td>' + (r.kind === 'expense' ? 'مصروف' : 'قيد يومية') + '</td><td>' + s3e(r.entry_date) + '</td><td>' + s3e(r.description || '') + (r.mine ? ' <span class="s3pill">أعددته أنت</span>' : '') + '</td>' +
+        '<td class="n">' + fjMoney(r.total) + '</td><td>' + s3e(r.created_by_name || '') + '</td><td>' + s3e(r.reviewed_by_name || '—') + '</td><td>' + s3e(r.approved_by_name || '—') + '</td><td>' + s3e(r.posted_by_name || '—') + '</td></tr>';
+    }).join('') : '<tr><td colspan="9"><div class="rd-empty"><b>لا يوجد شيء هنا</b>القائمة فارغة.</div></td></tr>') + '</tbody></table></div></div><div id="rd-fj-detail">' + (S3.fjSel ? '<div class="rd-panel"><div class="rd-empty">جارٍ التحميل…</div></div>' : '') + '</div></div>';
+  if (all.can_prepare) h += fjDrawer('journal') + fjDrawer('expense');
+  document.getElementById('s3-body').innerHTML = h;
+  if (S3.fjSel) fjDetail(S3.fjSel);
+  if (window.RD && RD.fjRefresh) RD.fjRefresh();
+}
+
+/* ---------- detail panel with the actions the database allows ---------- */
+async function fjDetail(id) {
+  var box = document.getElementById('rd-fj-detail'); if (!box) return;
+  var g; try { g = await s3rpc('fin_jv_get', {p_id: id}); } catch (e) { box.innerHTML = '<div class="rd-panel"><div class="rd-empty">' + s3e(e.message || e) + '</div></div>'; return; }
+  S3.fjCur = g;
+  var L = S3.fjRights || (S3.fjRights = await s3rpc('fin_jv_list', {p_status: 'none', p_limit: 1}));
+  var lines = g.lines || [], d = 0, c = 0; lines.forEach(function (l) { d += +l.debit || 0; c += +l.credit || 0; });
+  var tbl = '<table class="s3t" id="rd-fj-lines"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th><th>بيان السطر</th></tr></thead><tbody>' +
+    lines.map(function (l) { return '<tr><td><span class="rd-ltr" style="display:inline-block">' + s3e(l.account_code || '—') + '</span> ' + s3e(l.account_name || '') + '</td><td class="n">' + fjAmt(l.debit) + '</td><td class="n">' + fjAmt(l.credit) + '</td><td>' + s3e(l.note || '') + '</td></tr>'; }).join('') +
+    '</tbody><tfoot><tr><td><b>الإجمالي</b></td><td class="n"><b>' + fjMoney(d) + '</b></td><td class="n"><b>' + fjMoney(c) + '</b></td><td>' + (Math.abs(d - c) < 0.005 && d > 0 ? '<span class="s3pill ok">متوازن</span>' : '<span class="s3pill bad">غير متوازن – الفرق ' + fjMoney(Math.abs(d - c)) + '</span>') + '</td></tr></tfoot></table>';
+  var h = '<div class="rd-panel" id="rd-fj-panel"><div class="rd-ph" style="margin:0 0 6px"><div><h1 style="font-size:18px" class="rd-ltr">';
+  if (g.kind === 'old_manual') {
+    var j = g.journal;
+    h += s3e(j.entry_num) + '</h1><p>قيد يدوي سُجّل قبل هذه الشاشة · ' + s3e(j.entry_date) + ' · رحّله ' + s3e(j.posted_by_name || '') + '</p></div><div class="act"><button type="button" class="s3btn alt" onclick="S3.fjSel=null;RD_FJ_RENDER()">‹ رجوع</button><button type="button" class="s3btn alt" id="rd-fj-print" onclick="fjPrint()">طباعة</button></div></div>' +
+      '<div class="s3card"><p><b>البيان:</b> ' + s3e(j.description) + '</p>' + tbl + (g.reversal_num ? rdNext('warn', 'عُكس هذا القيد', 'بقيد عكسي رقم ' + s3e(g.reversal_num)) : '') + '</div></div>';
+    document.getElementById('rd-fj-detail').innerHTML = h; return;
+  }
+  var v = g.voucher, notPrep = g.not_preparer, st = v.status, rev = !!g.reversal_num;
+  h += s3e(v.jv_num) + '</h1><p>' + (v.kind === 'expense' ? 'مصروف' : 'قيد يومية') + ' · ' + s3e(v.entry_date) + (v.reference ? ' · مرجع ' + s3e(v.reference) : '') + '</p></div><div class="act"><button type="button" class="s3btn alt" onclick="S3.fjSel=null;RD_FJ_RENDER()">‹ رجوع</button><button type="button" class="s3btn alt" id="rd-fj-print" onclick="fjPrint()">طباعة</button></div></div>';
+  h += fjSteps(v) + '<div style="margin:8px 0">' + fjPill(st, rev) + '</div>';
+  if (st === 'returned' && v.return_reason) h += rdNext('bad', 'أُعيد للتصحيح', 'السبب: ' + s3e(v.return_reason) + ' – ' + s3e(v.returned_by_name || ''));
+  if (rev) h += rdNext('warn', 'عُكس هذا القيد', 'قيد الأستاذ ' + s3e(g.entry_num) + ' عُكس بالقيد ' + s3e(g.reversal_num) + '؛ القيدان باقيان في السجل.');
+  h += '<div class="s3card"><div class="rd-kv">' +
+    '<div><span>البيان</span><b>' + s3e(v.description) + '</b></div>' + (v.explanation ? '<div><span>الشرح</span><b>' + s3e(v.explanation) + '</b></div>' : '') +
+    (v.kind === 'expense' ? '<div><span>طريقة الدفع</span><b>' + s3e(FJ_PM[v.pay_method] || v.pay_method || '—') + '</b></div><div><span>دُفع من</span><b>' + s3e((v.pay_account || '—') + ' ' + (g.pay_account_name || '')) + '</b></div>' : '') +
+    (g.entry_num ? '<div><span>قيد الأستاذ</span><b class="rd-ltr">' + s3e(g.entry_num) + '</b></div>' : '') + '</div>' + tbl + '</div>';
+  // actions
+  var a = [], need = '';
+  var editable = (st === 'draft' || st === 'returned') && (g.mine || L.can_approve);
+  if (editable && L.can_prepare) a.push(rdBtn('تعديل', "fjEdit()", 'alt', 'rd-fj-edit'));
+  if ((st === 'draft' || st === 'returned') && L.can_prepare && (g.mine || L.can_approve)) a.push(rdBtn('إرسال للمراجعة', "fjAct('fin_jv_submit','أُرسل للمراجعة')", '', 'rd-fj-submit'));
+  if (st === 'submitted' && L.can_review && notPrep) a.push(rdBtn('تمت المراجعة', "fjAct('fin_jv_review','تمت المراجعة',1)", '', 'rd-fj-review'));
+  if (st === 'reviewed' && L.can_approve && notPrep) a.push(rdBtn('اعتماد', "fjAct('fin_jv_approve','اعتُمد القيد',1)", '', 'rd-fj-approve'));
+  if (st === 'approved' && L.can_approve && notPrep) a.push(rdBtn('ترحيل لدفتر الأستاذ', "fjAct('fin_jv_post','رُحّل القيد')", '', 'rd-fj-post'));
+  var canReturn = (st === 'submitted' || st === 'reviewed') && (L.can_review || L.can_approve) && notPrep || st === 'approved' && L.can_approve && notPrep;
+  if (canReturn) { a.push(rdBtn('إعادة للتصحيح', "fjAct('fin_jv_return','أُعيد للتصحيح',2)", 'warn', 'rd-fj-return')); need = 'سبب الإعادة (مطلوب)'; }
+  if ((st === 'draft' || st === 'returned') && (g.mine || s3role() === 'owner') && L.can_prepare) { a.push(rdBtn('إلغاء المسودة', "fjAct('fin_jv_cancel','أُلغيت المسودة',2)", 'warn', 'rd-fj-cancel')); need = need || 'سبب الإلغاء (مطلوب)'; }
+  if (st === 'posted' && !rev && L.can_approve) { a.push(rdBtn('عكس القيد', "fjAct('fin_jv_reverse','عُكس القيد',2)", 'warn', 'rd-fj-reverse')); need = need || 'سبب العكس (مطلوب)'; }
+  if ((st === 'submitted' || st === 'reviewed' || st === 'approved') && !notPrep) h += rdNext('info', 'أعددت هذا القيد', 'يراجعه ويعتمده ويرحّله شخص آخر.');
+  if (a.length) h += '<div class="s3card"><div class="rd-sec">الإجراء</div>' + (need ? '<div class="s3row"><label style="flex:1 1 260px">ملاحظة أو سبب<input id="rd-fj-reason" placeholder="' + need + ' – اختيارية للمراجعة والاعتماد"></label></div>' : '<div class="s3row"><label style="flex:1 1 260px">ملاحظة (اختيارية)<input id="rd-fj-reason"></label></div>') + '<div class="s3row">' + a.join('') + '</div><div class="s3msg" id="rd-fj-msg"></div></div>';
+  h += '<div class="s3card"><div class="rd-sec">السجل</div><ol class="rd-log" id="rd-fj-log">' + (g.events || []).map(function (e) { return '<li><b>' + s3e(FJ_EV[e.action] || e.action) + '</b> – ' + s3e(e.by) + ' · ' + rdD(e.at) + (e.note ? '<div class="s3muted">' + s3e(e.note) + '</div>' : '') + '</li>'; }).join('') + '</ol></div></div>';
+  box.innerHTML = h;
+}
+async function fjAct(fn, done, reason) {
+  var v = S3.fjCur && S3.fjCur.voucher; if (!v) return;
+  var note = ((document.getElementById('rd-fj-reason') || {}).value || '').trim();
+  if (reason === 2 && !rdNeed(note, 'rd-fj-msg', 'اكتب السبب أولاً')) return;
+  var p = {p_id: v.id};
+  if (fn === 'fin_jv_return' || fn === 'fin_jv_cancel' || fn === 'fin_jv_reverse') p.p_reason = note;
+  if (fn === 'fin_jv_review' || fn === 'fin_jv_approve') p.p_note = note || null;
+  var btns = document.querySelectorAll('#rd-fj-panel .s3btn'); btns.forEach(function (b) { b.disabled = true; });
+  try { var r = await s3rpc(fn, p, 'rd-fj-msg'); toast(done + (r && r.entry_num ? ' – ' + r.entry_num : '')); S3.fjRights = null; if (window.RD && RD.refreshAppr) RD.refreshAppr(); RD_FJ_RENDER(); }
+  catch (e) { btns.forEach(function (b) { b.disabled = false; }); }
+}
+
+/* ---------- entry drawer (new / edit), live totals as in the original jvUpdateTotals ---------- */
+function fjDrawer(kind) {
+  var exp = kind === 'expense', id = exp ? 'fe' : 'fj';
+  var top = '<div class="s3row"><label>التاريخ<input id="rd-' + id + '-date" type="date" value="' + s3today() + '"></label><label style="flex:1 1 160px">' + (exp ? 'المستند الداعم (فاتورة / إيصال)' : 'المرجع') + '<input id="rd-' + id + '-ref" placeholder="' + (exp ? 'رقم الفاتورة أو الإيصال' : 'مثال: رقم المستند') + '"></label></div>' +
+    '<div class="s3row"><label style="flex:1 1 300px">البيان / الوصف<input id="rd-' + id + '-desc" placeholder="' + (exp ? 'مثال: كهرباء الفرع – ديسمبر' : 'وصف القيد') + '"></label></div>' +
+    '<div class="s3row"><label style="flex:1 1 300px">الشرح (اختياري)<textarea id="rd-' + id + '-expl" rows="2" style="font:inherit;padding:8px;border:1px solid #D0D5DD;border-radius:8px"></textarea></label></div>';
+  if (exp) top += '<div class="s3row"><label>طريقة الدفع<select id="rd-fe-pm" onchange="fjPayOpts()">' + Object.keys(FJ_PM).map(function (k) { return '<option value="' + k + '">' + FJ_PM[k] + '</option>'; }).join('') + '</select></label><label style="flex:1 1 220px">دُفع من حساب<select id="rd-fe-pay"></select></label></div>';
+  var head = exp ? '<tr><th>حساب المصروف</th><th class="n" style="width:130px">المبلغ</th><th>بيان السطر</th><th style="width:36px"></th></tr>' : '<tr><th>الحساب</th><th class="n" style="width:120px">مدين</th><th class="n" style="width:120px">دائن</th><th>بيان السطر</th><th style="width:36px"></th></tr>';
+  var foot = exp ? '<tr><td><b>الإجمالي</b></td><td class="n"><b id="rd-fe-tot">0.00</b></td><td colspan="2"></td></tr>' : '<tr><td><b>الإجمالي</b></td><td class="n"><b id="rd-fj-tot-d">0.00</b></td><td class="n"><b id="rd-fj-tot-c">0.00</b></td><td colspan="2"></td></tr>';
+  return rdDrawer(id, exp ? 'تسجيل مصروف' : 'تسجيل قيد يومية', exp ? 'مدين حسابات المصروف ودائن حساب الدفع؛ لا يُرحَّل قبل المراجعة والاعتماد.' : 'كل قيد لازم يتوازن: إجمالي المدين = إجمالي الدائن.',
+    '<div class="s3card">' + top + '<div class="rd-sec" style="margin-top:12px">السطور</div><div class="s3scroll"><table class="s3t" id="rd-' + id + '-tbl"><thead>' + head + '</thead><tbody id="rd-' + id + '-lines"></tbody><tfoot>' + foot + '</tfoot></table></div>' +
+    '<div class="s3row"><button type="button" class="s3btn alt" id="rd-' + id + '-add" onclick="fjLine(\'' + kind + '\')">+ إضافة سطر</button></div>' +
+    '<div id="rd-' + id + '-bal" class="rd-next" role="status" style="margin-top:10px">أدخل سطور القيد</div>' +
+    '<div class="s3row" style="margin-top:12px"><button type="button" class="s3btn alt" id="rd-' + id + '-save" onclick="fjSave(\'' + kind + '\',0)">حفظ مسودة</button><button type="button" class="s3btn" id="rd-' + id + '-send" onclick="fjSave(\'' + kind + '\',1)">حفظ وإرسال للمراجعة</button><button type="button" class="s3btn alt" onclick="rdDwClose(\'' + id + '\')">إلغاء</button></div><div class="s3msg" id="rd-' + id + '-msg"></div></div>');
+}
+async function fjNew(kind) { S3.fjEditId = null; await fjFill(kind, null); rdDwOpen(kind === 'expense' ? 'fe' : 'fj'); }
+async function fjEdit() { var g = S3.fjCur; if (!g || !g.voucher) return; S3.fjEditId = g.voucher.id; await fjFill(g.voucher.kind, g); rdDwOpen(g.voucher.kind === 'expense' ? 'fe' : 'fj'); }
+async function fjFill(kind, g) {
+  var acc = await fjAccounts(), exp = kind === 'expense', id = exp ? 'fe' : 'fj', v = g && g.voucher;
+  S3.fjKey = s3key();
+  document.getElementById('rd-' + id + '-date').value = v ? v.entry_date : s3today();
+  document.getElementById('rd-' + id + '-ref').value = v ? (v.reference || '') : '';
+  document.getElementById('rd-' + id + '-desc').value = v ? v.description : '';
+  document.getElementById('rd-' + id + '-expl').value = v ? (v.explanation || '') : '';
+  document.getElementById('rd-' + id + '-msg').innerHTML = '';
+  document.querySelector('#rd-dw-' + id + ' h2') && (document.querySelector('#rd-dw-' + id + ' h2').textContent = (v ? 'تعديل ' + v.jv_num : (exp ? 'تسجيل مصروف' : 'تسجيل قيد يومية')));
+  var tb = document.getElementById('rd-' + id + '-lines'); tb.innerHTML = '';
+  if (exp) {
+    document.getElementById('rd-fe-pm').value = v && v.pay_method ? v.pay_method : 'cash'; fjPayOpts(v && v.pay_account);
+    var el = g ? (g.lines || []).filter(function (l) { return +l.debit > 0 || (!+l.credit && l.account_code !== v.pay_account); }) : [];
+    (el.length ? el : [{}, {}].slice(0, 1)).forEach(function (l) { fjLine(kind, {account_code: l.account_code, amount: l.debit, note: l.note}); });
+  } else {
+    var jl = g ? g.lines || [] : [];
+    (jl.length ? jl : [{}, {}]).forEach(function (l) { fjLine(kind, l); });
+    while (tb.children.length < 2) fjLine(kind);
+  }
+  fjTotals(kind);
+}
+function fjPayOpts(sel) {
+  var pm = document.getElementById('rd-fe-pm').value, want = pm === 'cash' ? 'cash' : 'bank';
+  var list = (S3.fjAcc || []).filter(function (a) { return a.pay_kind === want; });
+  if (!list.length) list = (S3.fjAcc || []).filter(function (a) { return a.pay_kind; });
+  document.getElementById('rd-fe-pay').innerHTML = list.map(function (a) { return '<option value="' + s3e(a.code) + '"' + (a.code === sel ? ' selected' : '') + '>' + s3e(a.code + ' · ' + a.name) + '</option>'; }).join('');
+}
+function fjLine(kind, l) {
+  l = l || {}; var exp = kind === 'expense', id = exp ? 'fe' : 'fj', acc = S3.fjAcc || [];
+  var tr = document.createElement('tr'); tr.className = 'rd-fj-line';
+  var list = exp ? acc.filter(function (a) { return a.type === 'expense'; }) : acc;
+  var amt = function (cls, val) { return '<input type="number" step="0.01" min="0" class="' + cls + '" value="' + (+val ? s3e(val) : '') + '" placeholder="0" style="width:100%;text-align:center" oninput="fjOneSide(this);fjTotals(\'' + kind + '\')">'; };
+  tr.innerHTML = '<td><select class="rd-fj-acct" style="width:100%;min-width:200px" onchange="fjTotals(\'' + kind + '\')">' + fjAcctOpts(list, l.account_code) + '</select></td>' +
+    (exp ? '<td>' + amt('rd-fj-amt', l.amount) + '</td>' : '<td>' + amt('rd-fj-d', l.debit) + '</td><td>' + amt('rd-fj-c', l.credit) + '</td>') +
+    '<td><input class="rd-fj-note" value="' + s3e(l.note || '') + '" placeholder="اختياري" style="width:100%"></td>' +
+    '<td><button type="button" class="s3btn alt" aria-label="حذف السطر" style="padding:4px 8px" onclick="this.closest(\'tr\').remove();fjTotals(\'' + kind + '\')">✕</button></td>';
+  document.getElementById('rd-' + id + '-lines').appendChild(tr);
+}
+// as in the original jvEditLine: typing a debit clears the credit of the same line, and the reverse
+function fjOneSide(inp) { if (!inp.value) return; var tr = inp.closest('tr'), o = tr.querySelector(inp.classList.contains('rd-fj-d') ? '.rd-fj-c' : '.rd-fj-d'); if (o && (inp.classList.contains('rd-fj-d') || inp.classList.contains('rd-fj-c'))) o.value = ''; }
+function fjRead(kind) {
+  var exp = kind === 'expense', id = exp ? 'fe' : 'fj';
+  return Array.from(document.querySelectorAll('#rd-' + id + '-lines tr')).map(function (tr) {
+    var a = tr.querySelector('.rd-fj-acct').value, n = tr.querySelector('.rd-fj-note').value;
+    if (exp) return {account_code: a, amount: parseFloat(tr.querySelector('.rd-fj-amt').value) || 0, note: n};
+    return {account_code: a, debit: parseFloat(tr.querySelector('.rd-fj-d').value) || 0, credit: parseFloat(tr.querySelector('.rd-fj-c').value) || 0, note: n};
+  }).filter(function (l) { return l.account_code || l.amount || l.debit || l.credit; });
+}
+function fjTotals(kind) {
+  var exp = kind === 'expense', id = exp ? 'fe' : 'fj', L = fjRead(kind), ind = document.getElementById('rd-' + id + '-bal');
+  if (exp) {
+    var t = L.reduce(function (s, l) { return s + l.amount; }, 0); document.getElementById('rd-fe-tot').textContent = fjMoney(t);
+    var okE = t > 0 && L.every(function (l) { return l.account_code && l.amount > 0; });
+    ind.className = 'rd-next ' + (okE ? 'ok' : t ? 'bad' : ''); ind.innerHTML = okE ? '<div><b>✓ جاهز</b>مدين المصروفات ' + fjMoney(t) + ' = دائن حساب الدفع ' + fjMoney(t) + '</div>' : (t ? '<div><b>أكمل السطور</b>كل سطر يحتاج حساب مصروف ومبلغاً.</div>' : 'أدخل سطور المصروف');
+    return okE;
+  }
+  var d = L.reduce(function (s, l) { return s + l.debit; }, 0), c = L.reduce(function (s, l) { return s + l.credit; }, 0), diff = Math.round((d - c) * 100) / 100;
+  document.getElementById('rd-fj-tot-d').textContent = fjMoney(d); document.getElementById('rd-fj-tot-c').textContent = fjMoney(c);
+  var ok = Math.abs(diff) < 0.005 && d > 0 && L.length >= 2 && L.every(function (l) { return l.account_code && ((l.debit > 0) !== (l.credit > 0)); });
+  ind.className = 'rd-next ' + (ok ? 'ok' : (d || c) ? 'bad' : '');
+  ind.innerHTML = ok ? '<div><b>✓ متوازن</b>المدين ' + fjMoney(d) + ' = الدائن ' + fjMoney(c) + '</div>' : (d || c) ? '<div><b>⚠ غير متوازن' + (diff ? ' – الفرق: ' + fjMoney(Math.abs(diff)) : '') + '</b>يُحفظ مسودة، لكن لا يُرسل للمراجعة قبل أن يتوازن وأن يكون لكل سطر حساب وطرف واحد.</div>' : 'أدخل سطور القيد';
+  var send = document.getElementById('rd-fj-send'); if (send) { send.disabled = !ok; send.title = ok ? '' : 'القيد غير متوازن'; }
+  return ok;
+}
+async function fjSave(kind, send) {
+  var exp = kind === 'expense', id = exp ? 'fe' : 'fj', msg = 'rd-' + id + '-msg';
+  var desc = document.getElementById('rd-' + id + '-desc').value.trim(), date = document.getElementById('rd-' + id + '-date').value;
+  if (!rdNeed(date, msg, 'التاريخ مطلوب') || !rdNeed(desc, msg, 'البيان مطلوب')) return;
+  var lines = fjRead(kind);
+  if (!rdNeed(lines.length, msg, 'أضف سطراً واحداً على الأقل')) return;
+  if (send && !rdNeed(fjTotals(kind), msg, exp ? 'أكمل سطور المصروف' : 'القيد غير متوازن: إجمالي المدين يجب أن يساوي إجمالي الدائن')) return;
+  var p = {p_id: S3.fjEditId || null, p_kind: kind, p_date: date, p_reference: document.getElementById('rd-' + id + '-ref').value, p_description: desc,
+    p_explanation: document.getElementById('rd-' + id + '-expl').value, p_lines: lines, p_pay_account: exp ? document.getElementById('rd-fe-pay').value : null,
+    p_pay_method: exp ? document.getElementById('rd-fe-pm').value : null, p_client_key: S3.fjEditId ? null : S3.fjKey};
+  var b1 = document.getElementById('rd-' + id + '-save'), b2 = document.getElementById('rd-' + id + '-send'); b1.disabled = b2.disabled = true;
+  try {
+    var r = await s3rpc('fin_jv_save', p, msg);
+    if (send) await s3rpc('fin_jv_submit', {p_id: r.jv_id}, msg);
+    toast((send ? 'أُرسل للمراجعة: ' : 'حُفظت المسودة: ') + r.jv_num);
+    rdDwClose(id); S3.fjSel = r.jv_id; S3.fjEditId = null; S3.fjF = S3.fjF || 'all'; S3.fjRights = null; if (window.RD && RD.refreshAppr) RD.refreshAppr(); RD_FJ_RENDER();
+  } catch (e) { b1.disabled = false; b2.disabled = false; if (!exp) fjTotals(kind); }
+}
+
+/* ---------- printing (the original printed the ledger; a voucher prints the same way) ---------- */
+function fjPrint() {
+  var g = S3.fjCur; if (!g) return;
+  var v = g.voucher || {}, j = g.journal || {}, num = v.jv_num || j.entry_num, lines = g.lines || [], d = 0, c = 0; lines.forEach(function (l) { d += +l.debit || 0; c += +l.credit || 0; });
+  var E = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (m) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[m]; }); };
+  var who = g.voucher ? [['أعدّه', v.created_by_name], ['راجعه', v.reviewed_by_name], ['اعتمده', v.approved_by_name], ['رحّله', v.posted_by_name]] : [['رحّله', j.posted_by_name]];
+  var html = '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>' + E(num) + '</title><style>body{font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;margin:28px;color:#101828}h1{font-size:20px;margin:0}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #D0D5DD;padding:7px 9px;text-align:right}th{background:#F2F4F7}.n{text-align:left;direction:ltr}.meta{color:#475467;font-size:13px;margin-top:6px}.sig{display:flex;gap:16px;margin-top:40px}.sig div{flex:1;border-top:1px solid #98A2B3;padding-top:6px;font-size:12px;color:#475467}.tag{display:inline-block;border:1px solid #98A2B3;border-radius:6px;padding:2px 8px;font-size:12px;margin-inline-start:8px}</style></head><body>' +
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h1>' + (v.kind === 'expense' ? 'سند مصروف' : 'قيد يومية') + ' <span dir="ltr">' + E(num) + '</span></h1><div class="meta">BrotherCond · نسخة اختبار (TEST)</div></div><div class="tag">' + E(g.voucher ? (FJ_ST[v.status] || v.status) : 'مُرحّل') + (g.reversal_num ? ' – معكوس' : '') + '</div></div>' +
+    '<div class="meta">التاريخ: ' + E(v.entry_date || j.entry_date) + (v.reference ? ' · المرجع: ' + E(v.reference) : '') + (g.entry_num ? ' · قيد الأستاذ: <span dir="ltr">' + E(g.entry_num) + '</span>' : '') + '</div>' +
+    '<div class="meta">البيان: ' + E(v.description || j.description) + '</div>' + (v.explanation ? '<div class="meta">الشرح: ' + E(v.explanation) + '</div>' : '') +
+    (v.kind === 'expense' ? '<div class="meta">طريقة الدفع: ' + E(FJ_PM[v.pay_method] || v.pay_method) + ' · من حساب ' + E(v.pay_account) + ' ' + E(g.pay_account_name || '') + '</div>' : '') +
+    '<table><thead><tr><th>الحساب</th><th>اسم الحساب</th><th>مدين</th><th>دائن</th><th>بيان السطر</th></tr></thead><tbody>' +
+    lines.map(function (l) { return '<tr><td dir="ltr">' + E(l.account_code) + '</td><td>' + E(l.account_name) + '</td><td class="n">' + (+l.debit ? fjMoney(l.debit) : '') + '</td><td class="n">' + (+l.credit ? fjMoney(l.credit) : '') + '</td><td>' + E(l.note) + '</td></tr>'; }).join('') +
+    '</tbody><tfoot><tr><th colspan="2">الإجمالي</th><th class="n">' + fjMoney(d) + '</th><th class="n">' + fjMoney(c) + '</th><th></th></tr></tfoot></table>' +
+    '<div class="sig">' + who.map(function (w) { return '<div>' + w[0] + ': ' + E(w[1] || '') + '</div>'; }).join('') + '</div></body></html>';
+  var fr = document.getElementById('rd-fj-frame'); if (fr) fr.remove();
+  fr = document.createElement('iframe'); fr.id = 'rd-fj-frame'; fr.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px'; document.body.appendChild(fr);
+  fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
+  setTimeout(function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) {} }, 250);
+}
 
 /* ===== BrotherCond redesign — shell (navigation, top bar, search, dashboard queue, combined approvals) =====
    Rules this file keeps:
@@ -15656,7 +15940,7 @@ async function rdDsSave() {
       {k: 's3:pur', l: 'المشتريات', le: 'Purchases', ic: 'pur', s3: 'pur', show: function () { return vis('ni-pur') || anyG('store_roles|approver_roles|finance_roles'); }},
       {k: 's3:sup', l: 'الموردون والمدفوعات', le: 'Suppliers & payments', ic: 'sup', s3: 'sup', show: function () { return inG('finance_roles'); }},
       {k: 's3:stock', l: 'المخزون والجرد', le: 'Stock & counts', ic: 'stock', s3: 'stock', show: function () { return inG('store_roles'); }},
-      {k: 's3:parts', l: 'عهدة الفنيين وصرف القطع', le: 'Technician parts custody', ic: 'ct', s3: 'parts', show: function () { return anyG('parts_store_roles|finance_roles'); }, badge: 'parts'},
+      {k: 's3:parts', l: 'عهدة الفنيين وصرف القطع', le: 'Technician parts custody', ic: 'ct', s3: 'parts', show: function () { return anyG('custody_issue_roles|custody_confirm_roles'); }, badge: 'parts'},
       {k: 'ds', l: 'اعتماد أوامر الصرف', le: 'Dispatch order approval', ic: 'appr', ni: 'ni-ds'},
       {k: 's3:so', l: 'البيع والصرف والتسليم', le: 'Sales orders & dispatch', ic: 'disp', s3: 'so', show: function () { return vis('ni-disp') || vis('ni-ds') || role() === 'sales' || anyG('store_roles|reservation_override_roles'); }}]},
     {g: 'الخدمة', ge: 'Service', items: [
@@ -15669,6 +15953,9 @@ async function rdDsSave() {
       {k: 'finc', l: 'مركز المالية', le: 'Finance centre', ic: 'finc', ni: 'ni-finc', b: 'finc-badge'},
       {k: 'fin', l: 'المبيعات والمصروفات', le: 'Sales & expenses', ic: 'fin', ni: 'ni-fin'},
       {k: 's3:acct', l: 'الحسابات والتقارير', le: 'Accounts & reports', ic: 'acct', s3: 'acct', show: function () { return inG('finance_roles'); }},
+      {k: 's3:jv', l: 'القيود اليومية', le: 'Journal entries', ic: 'book', s3: 'jv', show: function () { return anyG('jv_prepare_roles|jv_review_roles|jv_approve_roles'); }},
+      {k: 's3:exp', l: 'تسجيل المصروفات', le: 'Expense entry', ic: 'fin', s3: 'exp', show: function () { return anyG('jv_prepare_roles|jv_review_roles|jv_approve_roles'); }},
+      {k: 's3:rev', l: 'مراجعة وترحيل', le: 'Review & post', ic: 'appr', s3: 'rev', show: function () { return anyG('jv_prepare_roles|jv_review_roles|jv_approve_roles'); }, badge: 'fjq'},
       {k: 's3:ledger', l: 'الدفاتر والقيود', le: 'Ledger & entries', ic: 'book', s3: 'ledger', show: function () { return inG('finance_roles'); }},
       {k: 's3:checks', l: 'المطابقة والسجل', le: 'Checks & audit', ic: 'chk', s3: 'checks', show: function () { return inG('finance_roles'); }}]},
     {g: 'الفريق', ge: 'Team', items: [
@@ -15689,6 +15976,7 @@ async function rdDsSave() {
     return vis(it.ni);
   }
   function badgeOf(it) {
+    if (it.badge === 'fjq') return RD.fjCount ? '<span class="rd-bdg hot">' + RD.fjCount + '</span>' : '';
     if (it.badge === 'parts') return RD.partsCount ? '<span class="rd-bdg' + (RD.partsHot ? ' hot' : '') + '">' + RD.partsCount + '</span>' : '';
     if (it.badge === 'appr') {
       var d = ni('appr-dot'); var n = RD.apprCount || 0;
@@ -15803,7 +16091,7 @@ async function rdDsSave() {
   async function loadGroups() {
     if (RD.groups || typeof db === 'undefined' || !cu()) return;
     try { var r = await db.from('s3_settings').select('key,value'); if (!r.error) { RD.groups = {}; (r.data || []).forEach(function (x) { RD.groups[x.key] = x.value; }); if (window.S3 && !S3.groups) S3.groups = RD.groups; } } catch (e) {}
-    soon(); apprCount(); partsCount();
+    soon(); apprCount(); partsCount(); fjCount();
   }
   async function apprCount() {
     if (typeof db === 'undefined' || !cu() || !anyG('approver_roles|finance_roles')) { RD.apprCount = 0; return; }
@@ -15811,9 +16099,9 @@ async function rdDsSave() {
     soon();
   }
   async function partsCount() {
-    if (typeof db === 'undefined' || !cu() || !anyG('parts_store_roles|finance_roles')) { RD.partsCount = 0; return; }
+    if (typeof db === 'undefined' || !cu() || !anyG('custody_issue_roles|custody_confirm_roles')) { RD.partsCount = 0; return; }
     try {
-      var fin = inG('finance_roles'), store = inG('parts_store_roles');
+      var fin = inG('custody_confirm_roles'), store = inG('custody_issue_roles');
       var st = fin && !store ? ['pending_confirm'] : store && !fin ? ['open'] : ['open', 'pending_confirm'];
       var r = await db.from('dispatches').select('status').is('client_key', null).like('dispatch_num', 'DS-2%').eq('dispatch_type', 'عادي').in('status', st);
       var rows = r.data || []; RD.partsCount = rows.length; RD.partsHot = fin && rows.some(function (x) { return x.status === 'pending_confirm'; });
@@ -15821,7 +16109,16 @@ async function rdDsSave() {
     } catch (e) {}
     soon();
   }
-  RD.apprCount = 0; RD.refreshAppr = function () { apprCount(); partsCount(); };
+  // finance vouchers waiting for this user: review (not own), approve/post (approvers, not own), own returned drafts
+  async function fjCount() {
+    if (typeof db === 'undefined' || !cu() || !anyG('jv_prepare_roles|jv_review_roles|jv_approve_roles')) { RD.fjCount = 0; return; }
+    try {
+      var r = await db.rpc('fin_jv_list', {p_status: 'all', p_limit: 1000}); var L = r.data || {}; if (r.error) return;
+      RD.fjCount = (L.rows || []).filter(function (x) { return x.kind !== 'old_manual' && ((x.mine && x.status === 'returned') || (!x.mine && ((x.status === 'submitted' && L.can_review) || ((x.status === 'reviewed' || x.status === 'approved') && L.can_approve)))); }).length;
+    } catch (e) {}
+    soon();
+  }
+  RD.apprCount = 0; RD.refreshAppr = function () { apprCount(); partsCount(); fjCount(); }; RD.fjRefresh = fjCount;
 
   /* ---------- wrap the old navigation so the new sidebar always shows where you are ---------- */
   function wrap() {
@@ -15986,7 +16283,7 @@ async function rdDsSave() {
     wrap(); arabicFirst(); palBuild();
     try { new MutationObserver(tick).observe(ni('app'), {attributes: true, attributeFilter: ['class']}); } catch (e) {}
     setInterval(tick, 1500); tick();
-    setInterval(function () { if (cu()) { apprCount(); partsCount(); } }, 120000);
+    setInterval(function () { if (cu()) { apprCount(); partsCount(); fjCount(); } }, 120000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
