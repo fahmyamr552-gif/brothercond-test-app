@@ -726,6 +726,9 @@ body>div[style*="position:fixed"][style*="inset"]>div,body>div[style*="position:
 .rd-coa-tg{width:22px;height:22px;flex:0 0 22px;border:0;background:none;color:#475467;cursor:pointer;border-radius:4px;font-size:13px;padding:0}
 button.rd-coa-tg:hover{background:#F2F4F7}.rd-coa tr.rd-coa-off td{color:#98A2B3}.rd-coa tr.rd-coa-ctx td{opacity:.6}
 .rd-coa .s3pill{font-size:11px;padding:1px 7px}.rd-coa-why{margin:10px 0 0;padding-inline-start:18px;color:#475467;font-size:13px}.rd-coa-why li{margin:3px 0}
+.rd-fj-grp{padding:10px 0 4px;border-top:1px solid #EAECF0}.rd-fj-grp:first-of-type{border-top:0}
+.rd-fj-grp-appr{background:#F5F8FF;border:1px solid #D1E0FF;border-radius:10px;padding:10px 12px;margin-top:10px}
+.rd-fj-lock{color:#475467;font-size:13px;padding:4px 0}
 </style></head>
 <body><div id="s3-testbar" role="status">TEST · brothercond-stage3-test (wkjhnsbyielaqrygcumo) · بيانات تجريبية – ليست الإنتاج</div>
 <style id="bc-intro-css">
@@ -15600,15 +15603,21 @@ async function rdDsSave() {
 /* ===== Finance vouchers – restored from the original TEST finance system (fahmyamr552-gif/test be6ab53):
    «القيود اليومية» (jvSave/renderJournal), «تسجيل مصروف» (saveExpense) and «مراجعة وترحيل» (loadReviewDrafts),
    rebuilt on the Stage 3 engine (U21): every action is a database function, posting goes through fin_post once,
-   posted entries are reversed, never edited or deleted. Workflow: مسودة → إرسال → مراجعة → اعتماد → ترحيل.
-   The database decides who may do what (jv_prepare_roles, jv_review_roles, jv_approve_roles; the preparer never
-   reviews, approves or posts their own entry). */
-RD_SEC.jv = ['القيود اليومية', 'تسجيل قيد يومية: كل قيد لازم يتوازن – إجمالي المدين = إجمالي الدائن. يُحفظ مسودة، ثم يُرسل للمراجعة، ثم يُعتمد ويُرحّل.'];
-RD_SEC.exp = ['تسجيل المصروفات', 'سجّل المصروف وطريقة دفعه ومستنده؛ يُحفظ مسودة ثم يُرسل للمراجعة والاعتماد قبل ترحيله لدفتر الأستاذ.'];
-RD_SEC.rev = ['مراجعة وترحيل', 'قائمة عمل القيود والمصروفات المُرسلة: راجِع، أعِد للتصحيح، اعتمد ثم رحّل. لا يراجع أو يعتمد أحد ما أعدّه بنفسه.'];
-var FJ_ST = {draft: 'مسودة', submitted: 'بانتظار المراجعة', reviewed: 'تمت المراجعة – بانتظار الاعتماد', approved: 'معتمد – بانتظار الترحيل', posted: 'مُرحّل', returned: 'مُعاد للتصحيح', cancelled: 'ملغى'};
+   posted entries are reversed, never edited or deleted. Workflow (U25): مسودة → مراجعة المحاسب → مُرسل للاعتماد → اعتماد → ترحيل.
+   المحاسب prepares, reviews and corrects; المالك / مدير الحسابات also return, approve, post and reverse. The database decides
+   every action (fin_jv_why_not) and sends the reason; nobody approves an entry they created or edited. */
+RD_SEC.jv = ['القيود اليومية', 'كل قيد لازم يتوازن – إجمالي المدين = إجمالي الدائن. يُعدّه المحاسب ويراجعه ويرسله للاعتماد، ثم يعتمده ويرحّله المالك أو مدير الحسابات.'];
+RD_SEC.exp = ['تسجيل المصروفات', 'سجّل المصروف وطريقة دفعه ومستنده؛ يُعدّه المحاسب ويرسله للاعتماد، ثم يعتمده ويرحّله المالك أو مدير الحسابات.'];
+RD_SEC.rev = ['مراجعة وترحيل', 'قائمة عمل القيود والمصروفات: المحاسب يراجع ويجهّز ويصحّح، والمالك أو مدير الحسابات يعيد أو يعتمد ويرحّل. لا يعتمد أحد قيداً أعدّه أو عدّله بنفسه.'];
+var FJ_ST = {draft: 'مسودة', submitted: 'بانتظار مراجعة المحاسب', reviewed: 'مُرسل للاعتماد', approved: 'معتمد – بانتظار الترحيل', posted: 'مُرحّل', returned: 'مُعاد للمحاسب للتصحيح', cancelled: 'ملغى'};
 var FJ_TONE = {draft: '', submitted: 'wait', reviewed: 'info', approved: 'info', posted: 'ok', returned: 'bad', cancelled: 'bad'};
-var FJ_EV = {created: 'أُنشئ', edited: 'عُدّل', submitted: 'أُرسل للمراجعة', reviewed: 'رُوجع', approved: 'اعتُمد', returned: 'أُعيد للتصحيح', posted: 'رُحّل', cancelled: 'أُلغي', reversed: 'عُكس'};
+var FJ_EV = {created: 'أُنشئ', edited: 'عُدّل', submitted: 'أُرسل لمراجعة المحاسب', reviewed: 'رُوجع وأُرسل للاعتماد', approved: 'اعتُمد', returned: 'أُعيد للمحاسب للتصحيح', posted: 'رُحّل لدفتر الأستاذ', cancelled: 'أُلغي', reversed: 'عُكس'};
+function fjRoleNote(L) {
+  if (!L) return '';
+  if (L.can_approve || L.can_post) return rdNext('info', 'صلاحيتك: إعداد ومراجعة + اعتماد وترحيل', 'تعيد القيود للمحاسب مع السبب، وتعتمدها وترحّلها وتعكس المُرحّل مع السبب. لا تعتمد قيداً أعددته أو عدّلته بنفسك.');
+  if (L.can_prepare || L.can_review) return rdNext('info', 'صلاحيتك: إعداد ومراجعة', 'تُعدّ القيود وتعدّلها وتراجعها وترسلها للاعتماد، وتصحّح ما يُعاد إليك. الاعتماد والترحيل والعكس للمالك أو مدير الحسابات.');
+  return '';
+}
 var FJ_PM = {cash: 'نقدي', bank: 'إيداع بنكي', transfer: 'تحويل بنكي', cheque: 'شيك', card: 'بطاقة'};
 function fjPill(st, rev) { if (rev) return '<span class="s3pill bad" data-st="reversed">مُرحّل ثم عُكس</span>'; return '<span class="s3pill ' + (FJ_TONE[st] == null ? 'wait' : FJ_TONE[st]) + '" data-st="' + s3e(st) + '">' + s3e(FJ_ST[st] || st) + '</span>'; }
 function fjMoney(v) { var x = Math.round((parseFloat(v) || 0) * 100) / 100; return x.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
@@ -15622,7 +15631,7 @@ function fjAcctOpts(list, sel) {
 }
 function fjSteps(v) {
   var order = ['draft', 'submitted', 'reviewed', 'approved', 'posted'], i = order.indexOf(v.status === 'returned' ? 'draft' : v.status);
-  return rdSteps([['مسودة'], ['إرسال'], ['مراجعة'], ['اعتماد'], ['ترحيل']].map(function (s, k) { return [s[0], v.status === 'cancelled' ? '' : k < i || (k === i && v.status === 'posted') ? 'done' : k === i ? 'cur' : '']; }));
+  return rdSteps([['مسودة'], ['مراجعة المحاسب'], ['مُرسل للاعتماد'], ['اعتماد'], ['ترحيل']].map(function (s, k) { return [s[0], v.status === 'cancelled' ? '' : k < i || (k === i && v.status === 'posted') ? 'done' : k === i ? 'cur' : '']; }));
 }
 
 /* ---------- list screens (journal / expense) ---------- */
@@ -15645,7 +15654,8 @@ async function fjScreen(kind) {
   h += '<div class="rd-kpis">' + rdKpi('مسوداتي', (all.rows || []).filter(function (r) { return r.mine && (r.status === 'draft' || r.status === 'returned'); }).length, '', 'تُعدَّل وتُرسل للمراجعة.') +
     rdKpi('قيد المراجعة والاعتماد', cnt.queue, '', 'تظهر في «مراجعة وترحيل».') +
     rdKpi('مُرحّل هذا الشهر', postedM.length, fjMoney(postedM.reduce(function (a, r) { return a + (+r.total || 0); }, 0)) + ' ج.م', 'قيود دخلت دفتر الأستاذ وميزان المراجعة.') +
-    rdKpi('مُعاد للتصحيح', cnt.returned, '', 'رجع من المراجع أو المعتمد مع سبب.') + '</div>';
+    rdKpi('مُعاد للتصحيح', cnt.returned, '', 'أعاده المالك أو مدير الحسابات مع السبب؛ يصحّحه المحاسب ويعيد إرساله.') + '</div>';
+  h += fjRoleNote(L);
   h += rdChips(FJ_F.map(function (c) { return [c[0], c[1], cnt[c[0]]]; }), f, 'fjFilter');
   h += '<div class="rd-split' + (S3.fjSel ? ' has-sel' : '') + '"><div class="rd-list"><div class="rd-tools">' + rdQ('rd-fj-q', 'بحث: رقم، مرجع، بيان، حساب، مُعِد', S3.fjQ, 'fjSearch()') +
     '<label class="s3muted" style="display:flex;gap:6px;align-items:center">من<input type="date" id="rd-fj-from" value="' + s3e(S3.fjFrom || '') + '" onchange="fjSearch()"></label><label class="s3muted" style="display:flex;gap:6px;align-items:center">إلى<input type="date" id="rd-fj-to" value="' + s3e(S3.fjTo || '') + '" onchange="fjSearch()"></label>' +
@@ -15668,25 +15678,26 @@ function fjTable(rows, kind) {
 }
 
 /* ---------- review queue ---------- */
-var FJ_Q = [['submitted', 'بانتظار المراجعة'], ['reviewed', 'بانتظار الاعتماد'], ['approved', 'بانتظار الترحيل'], ['returned', 'مُعادة للتصحيح'], ['posted', 'مُرحّلة مؤخراً']];
+var FJ_Q = [['submitted', 'بانتظار مراجعة المحاسب'], ['reviewed', 'مُرسلة للاعتماد'], ['approved', 'بانتظار الترحيل'], ['returned', 'مُعادة للمحاسب'], ['posted', 'مُرحّلة مؤخراً']];
 function fjQFilter(f) { S3.fjQF = f; S3.fjSel = null; fjQueue(); }
 async function fjQueue() {
   RD_FJ_RENDER = function () { fjQueue(); };
-  var f = S3.fjQF || 'submitted';
   var all = await s3rpc('fin_jv_list', {p_status: 'all', p_limit: 1000});
+  var actOn = FJ_Q.filter(function (c) { return (all.rows || []).some(function (r) { return r.status === c[0] && r.can_act; }); })[0];
+  var f = S3.fjQF || (actOn ? actOn[0] : all.can_approve ? 'reviewed' : 'submitted');
   var rows = (all.rows || []).filter(function (r) { return r.kind !== 'old_manual'; });
   var cnt = {}; FJ_Q.forEach(function (c) { cnt[c[0]] = rows.filter(function (r) { return r.status === c[0]; }).length; });
   var list = rows.filter(function (r) { return r.status === f; }).slice(0, f === 'posted' ? 50 : 500);
   var h = rdPH(RD_SEC.rev[0], RD_SEC.rev[1], (all.can_prepare ? rdBtn('قيد يومية جديد', "RD.open('s3:jv')", 'alt') + rdBtn('مصروف جديد', "RD.open('s3:exp')", 'alt') : ''));
-  var mineToAct = rows.filter(function (r) { return !r.mine && ((r.status === 'submitted' && all.can_review) || ((r.status === 'reviewed' || r.status === 'approved') && all.can_approve)); }).length;
-  h += '<div class="rd-kpis">' + rdKpi('ينتظر إجراءك', mineToAct, '', all.can_approve ? 'مراجعة أو اعتماد أو ترحيل قيود أعدّها غيرك.' : 'مراجعة قيود أعدّها غيرك.') +
-    rdKpi('بانتظار المراجعة', cnt.submitted) + rdKpi('بانتظار الاعتماد', cnt.reviewed) + rdKpi('بانتظار الترحيل', cnt.approved) + '</div>';
-  if (!all.can_approve) h += rdNext('info', 'الاعتماد والترحيل للمالك أو المدير المالي', 'يمكنك مراجعة القيود التي أعدّها غيرك أو إعادتها للتصحيح.');
+  var mineToAct = rows.filter(function (r) { return r.can_act; }).length;
+  h += '<div class="rd-kpis">' + rdKpi('ينتظر إجراءك', mineToAct, '', all.can_approve ? 'اعتماد أو ترحيل أو مراجعة أو تصحيح.' : 'مراجعة وتجهيز أو تصحيح ما أُعيد إليك.') +
+    rdKpi('بانتظار مراجعة المحاسب', cnt.submitted) + rdKpi('مُرسل للاعتماد', cnt.reviewed) + rdKpi('بانتظار الترحيل', cnt.approved) + '</div>';
+  h += fjRoleNote(all);
   h += rdChips(FJ_Q.map(function (c) { return [c[0], c[1], cnt[c[0]]]; }), f, 'fjQFilter');
   h += '<div class="rd-split' + (S3.fjSel ? ' has-sel' : '') + '"><div class="rd-list"><div class="s3scroll" style="background:#fff"><table class="s3t" id="rd-fj-queue"><thead><tr><th>الرقم</th><th>النوع</th><th>التاريخ</th><th>البيان</th><th class="n">القيمة</th><th>أعدّه</th><th>راجعه</th><th>اعتمده</th><th>رحّله</th></tr></thead><tbody>' +
     (list.length ? list.map(function (r) {
       return '<tr data-j="' + s3e(r.id) + '" class="' + (S3.fjSel === r.id ? 'sel' : '') + '" style="cursor:pointer" tabindex="0" onkeydown="if(event.key===\'Enter\')this.click()" onclick="S3.fjSel=\'' + s3e(r.id) + '\';fjQueue()">' +
-        '<td><b class="rd-ltr" style="display:inline-block">' + s3e(r.num) + '</b></td><td>' + (r.kind === 'expense' ? 'مصروف' : 'قيد يومية') + '</td><td>' + s3e(r.entry_date) + '</td><td>' + s3e(r.description || '') + (r.mine ? ' <span class="s3pill">أعددته أنت</span>' : '') + '</td>' +
+        '<td><b class="rd-ltr" style="display:inline-block">' + s3e(r.num) + '</b></td><td>' + (r.kind === 'expense' ? 'مصروف' : 'قيد يومية') + '</td><td>' + s3e(r.entry_date) + '</td><td>' + s3e(r.description || '') + (r.mine ? ' <span class="s3pill">أعددته أنت</span>' : '') + (r.can_act ? ' <span class="s3pill wait">ينتظر إجراءك</span>' : '') + '</td>' +
         '<td class="n">' + fjMoney(r.total) + '</td><td>' + s3e(r.created_by_name || '') + '</td><td>' + s3e(r.reviewed_by_name || '—') + '</td><td>' + s3e(r.approved_by_name || '—') + '</td><td>' + s3e(r.posted_by_name || '—') + '</td></tr>';
     }).join('') : '<tr><td colspan="9"><div class="rd-empty"><b>لا يوجد شيء هنا</b>القائمة فارغة.</div></td></tr>') + '</tbody></table></div></div><div id="rd-fj-detail">' + (S3.fjSel ? '<div class="rd-panel"><div class="rd-empty">جارٍ التحميل…</div></div>' : '') + '</div></div>';
   if (all.can_prepare) h += fjDrawer('journal') + fjDrawer('expense');
@@ -15721,20 +15732,31 @@ async function fjDetail(id) {
     '<div><span>البيان</span><b>' + s3e(v.description) + '</b></div>' + (v.explanation ? '<div><span>الشرح</span><b>' + s3e(v.explanation) + '</b></div>' : '') +
     (v.kind === 'expense' ? '<div><span>طريقة الدفع</span><b>' + s3e(FJ_PM[v.pay_method] || v.pay_method || '—') + '</b></div><div><span>دُفع من</span><b>' + s3e((v.pay_account || '—') + ' ' + (g.pay_account_name || '')) + '</b></div>' : '') +
     (g.entry_num ? '<div><span>قيد الأستاذ</span><b class="rd-ltr">' + s3e(g.entry_num) + '</b></div>' : '') + '</div>' + tbl + '</div>';
-  // actions
-  var a = [], need = '';
-  var editable = (st === 'draft' || st === 'returned') && (g.mine || L.can_approve);
-  if (editable && L.can_prepare) a.push(rdBtn('تعديل', "fjEdit()", 'alt', 'rd-fj-edit'));
-  if ((st === 'draft' || st === 'returned') && L.can_prepare && (g.mine || L.can_approve)) a.push(rdBtn('إرسال للمراجعة', "fjAct('fin_jv_submit','أُرسل للمراجعة')", '', 'rd-fj-submit'));
-  if (st === 'submitted' && L.can_review && notPrep) a.push(rdBtn('تمت المراجعة', "fjAct('fin_jv_review','تمت المراجعة',1)", '', 'rd-fj-review'));
-  if (st === 'reviewed' && L.can_approve && notPrep) a.push(rdBtn('اعتماد', "fjAct('fin_jv_approve','اعتُمد القيد',1)", '', 'rd-fj-approve'));
-  if (st === 'approved' && L.can_approve && notPrep) a.push(rdBtn('ترحيل لدفتر الأستاذ', "fjAct('fin_jv_post','رُحّل القيد')", '', 'rd-fj-post'));
-  var canReturn = (st === 'submitted' || st === 'reviewed') && (L.can_review || L.can_approve) && notPrep || st === 'approved' && L.can_approve && notPrep;
-  if (canReturn) { a.push(rdBtn('إعادة للتصحيح', "fjAct('fin_jv_return','أُعيد للتصحيح',2)", 'warn', 'rd-fj-return')); need = 'سبب الإعادة (مطلوب)'; }
-  if ((st === 'draft' || st === 'returned') && (g.mine || s3role() === 'owner') && L.can_prepare) { a.push(rdBtn('إلغاء المسودة', "fjAct('fin_jv_cancel','أُلغيت المسودة',2)", 'warn', 'rd-fj-cancel')); need = need || 'سبب الإلغاء (مطلوب)'; }
-  if (st === 'posted' && !rev && L.can_approve) { a.push(rdBtn('عكس القيد', "fjAct('fin_jv_reverse','عُكس القيد',2)", 'warn', 'rd-fj-reverse')); need = need || 'سبب العكس (مطلوب)'; }
-  if ((st === 'submitted' || st === 'reviewed' || st === 'approved') && !notPrep) h += rdNext('info', 'أعددت هذا القيد', 'يراجعه ويعتمده ويرحّله شخص آخر.');
-  if (a.length) h += '<div class="s3card"><div class="rd-sec">الإجراء</div>' + (need ? '<div class="s3row"><label style="flex:1 1 260px">ملاحظة أو سبب<input id="rd-fj-reason" placeholder="' + need + ' – اختيارية للمراجعة والاعتماد"></label></div>' : '<div class="s3row"><label style="flex:1 1 260px">ملاحظة (اختيارية)<input id="rd-fj-reason"></label></div>') + '<div class="s3row">' + a.join('') + '</div><div class="s3msg" id="rd-fj-msg"></div></div>';
+  // actions – two groups: preparation / review (المحاسب) and final approval / posting (المالك ومدير الحسابات); the database sends each reason
+  var R = g.rights || {}, ok = function (k) { return R[k] && R[k].ok; }, why = function (k) { return R[k] && R[k].why; };
+  var prep = [], appr = [], need = '';
+  if (ok('edit')) prep.push(rdBtn(st === 'returned' ? 'تصحيح القيد' : 'تعديل', "fjEdit()", 'alt', 'rd-fj-edit'));
+  if (ok('submit')) {
+    if (L.can_review && L.self_review) { prep.push(rdBtn('مراجعة وإرسال للاعتماد', "fjAct('fin_jv_send_for_approval','أُرسل للاعتماد',1)", '', 'rd-fj-sendappr')); prep.push(rdBtn('إرسال لمراجعة محاسب آخر', "fjAct('fin_jv_submit','أُرسل للمراجعة')", 'alt', 'rd-fj-submit')); }
+    else prep.push(rdBtn('إرسال للمراجعة', "fjAct('fin_jv_submit','أُرسل للمراجعة')", '', 'rd-fj-submit'));
+  }
+  if (ok('review')) prep.push(rdBtn('تمت المراجعة – إرسال للاعتماد', "fjAct('fin_jv_review','أُرسل للاعتماد',1)", '', 'rd-fj-review'));
+  if (ok('cancel')) { prep.push(rdBtn('إلغاء المسودة', "fjAct('fin_jv_cancel','أُلغيت المسودة',2)", 'warn', 'rd-fj-cancel')); need = 'سبب الإلغاء'; }
+  if (ok('approve')) appr.push(rdBtn('اعتماد', "fjAct('fin_jv_approve','اعتُمد القيد',1)", '', 'rd-fj-approve'));
+  if (ok('post')) appr.push(rdBtn('ترحيل لدفتر الأستاذ', "fjAct('fin_jv_post','رُحّل القيد')", '', 'rd-fj-post'));
+  if (ok('return')) { appr.push(rdBtn('إعادة للمحاسب للتصحيح', "fjAct('fin_jv_return','أُعيد للمحاسب',2)", 'warn', 'rd-fj-return')); need = 'سبب الإعادة'; }
+  if (ok('reverse') && !rev) { appr.push(rdBtn('عكس القيد', "fjAct('fin_jv_reverse','عُكس القيد',2)", 'warn', 'rd-fj-reverse')); need = need || 'سبب العكس'; }
+  // what the approval group says when this user cannot act on this step
+  var step = st === 'reviewed' ? 'approve' : st === 'approved' ? 'post' : st === 'posted' && !rev ? 'reverse' : null, lock = '';
+  if (step && why(step) && !ok(step)) lock = why(step);
+  var reasonBox = '<div class="s3row"><label style="flex:1 1 260px">' + (need ? need + ' (مطلوب للإعادة أو الإلغاء أو العكس)' : 'ملاحظة (اختيارية)') + '<input id="rd-fj-reason"></label></div>';
+  if (prep.length || appr.length || lock) {
+    h += '<div class="s3card" id="rd-fj-actions">' + (prep.length || appr.length ? reasonBox : '');
+    if (prep.length) h += '<div class="rd-fj-grp" id="rd-fj-grp-prep"><div class="rd-sec">الإعداد والمراجعة <span class="s3muted">· المحاسب، مدير الحسابات، المالك</span></div><div class="s3row">' + prep.join('') + '</div></div>';
+    if (appr.length || lock) h += '<div class="rd-fj-grp rd-fj-grp-appr" id="rd-fj-grp-appr"><div class="rd-sec">الاعتماد والترحيل <span class="s3muted">· المالك ومدير الحسابات فقط</span></div>' +
+      (appr.length ? '<div class="s3row">' + appr.join('') + '</div>' : '') + (lock ? '<div class="rd-fj-lock" id="rd-fj-lock">🔒 ' + s3e(lock) + '</div>' : '') + '</div>';
+    h += '<div class="s3msg" id="rd-fj-msg"></div></div>';
+  }
   h += '<div class="s3card"><div class="rd-sec">السجل</div><ol class="rd-log" id="rd-fj-log">' + (g.events || []).map(function (e) { return '<li><b>' + s3e(FJ_EV[e.action] || e.action) + '</b> – ' + s3e(e.by) + ' · ' + rdD(e.at) + (e.note ? '<div class="s3muted">' + s3e(e.note) + '</div>' : '') + '</li>'; }).join('') + '</ol></div></div>';
   box.innerHTML = h;
 }
@@ -15744,7 +15766,7 @@ async function fjAct(fn, done, reason) {
   if (reason === 2 && !rdNeed(note, 'rd-fj-msg', 'اكتب السبب أولاً')) return;
   var p = {p_id: v.id};
   if (fn === 'fin_jv_return' || fn === 'fin_jv_cancel' || fn === 'fin_jv_reverse') p.p_reason = note;
-  if (fn === 'fin_jv_review' || fn === 'fin_jv_approve') p.p_note = note || null;
+  if (fn === 'fin_jv_review' || fn === 'fin_jv_approve' || fn === 'fin_jv_send_for_approval') p.p_note = note || null;
   var btns = document.querySelectorAll('#rd-fj-panel .s3btn'); btns.forEach(function (b) { b.disabled = true; });
   try { var r = await s3rpc(fn, p, 'rd-fj-msg'); toast(done + (r && r.entry_num ? ' – ' + r.entry_num : '')); S3.fjRights = null; if (window.RD && RD.refreshAppr) RD.refreshAppr(); RD_FJ_RENDER(); }
   catch (e) { btns.forEach(function (b) { b.disabled = false; }); }
@@ -16299,7 +16321,7 @@ async function coaSave() {
     if (typeof db === 'undefined' || !cu() || !anyG('jv_prepare_roles|jv_review_roles|jv_approve_roles')) { RD.fjCount = 0; return; }
     try {
       var r = await db.rpc('fin_jv_list', {p_status: 'all', p_limit: 1000}); var L = r.data || {}; if (r.error) return;
-      RD.fjCount = (L.rows || []).filter(function (x) { return x.kind !== 'old_manual' && ((x.mine && x.status === 'returned') || (!x.mine && ((x.status === 'submitted' && L.can_review) || ((x.status === 'reviewed' || x.status === 'approved') && L.can_approve)))); }).length;
+      RD.fjCount = (L.rows || []).filter(function (x) { return x.kind !== 'old_manual' && x.can_act; }).length;  // the database decides (U25)
     } catch (e) {}
     soon();
   }
