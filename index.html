@@ -15870,7 +15870,7 @@ async function fjDetail(id) {
     document.getElementById('rd-fj-detail').innerHTML = h; return;
   }
   var v = g.voucher, notPrep = g.not_preparer, st = v.status, rev = !!g.reversal_num;
-  h += s3e(v.jv_num) + '</h1><p>' + (v.kind === 'expense' ? 'مصروف' : 'قيد يومية') + ' · ' + s3e(v.entry_date) + (v.reference ? ' · مرجع ' + s3e(v.reference) : '') + '</p></div><div class="act"><button type="button" class="s3btn alt" onclick="S3.fjSel=null;RD_FJ_RENDER()">‹ رجوع</button><button type="button" class="s3btn alt" id="rd-fj-print" onclick="fjPrint()">طباعة</button></div></div>';
+  h += s3e(v.jv_num) + '</h1><p>' + (v.kind === 'expense' ? 'مصروف' : 'قيد يومية') + ' · ' + s3e(typeof fxDate === 'function' ? fxDate(v.entry_date) : v.entry_date) + (v.reference ? ' · مرجع ' + s3e(v.reference) : '') + '</p></div><div class="act"><button type="button" class="s3btn alt" onclick="S3.fjSel=null;RD_FJ_RENDER()">‹ رجوع</button><button type="button" class="s3btn alt" id="rd-fj-print" onclick="fjPrint()">طباعة</button></div></div>';
   h += fjSteps(v) + '<div style="margin:8px 0">' + fjPill(st, rev) + '</div>';
   if (st === 'returned' && v.return_reason) h += rdNext('bad', 'أُعيد للتصحيح', 'السبب: ' + s3e(v.return_reason) + ' – ' + s3e(v.returned_by_name || ''));
   if (rev) h += rdNext('warn', 'عُكس هذا القيد', 'قيد الأستاذ ' + s3e(g.entry_num) + ' عُكس بالقيد ' + s3e(g.reversal_num) + '؛ القيدان باقيان في السجل.');
