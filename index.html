@@ -1903,6 +1903,7 @@ async function doSignIn(){
     const{data,error}=await db.rpc('app_login',{p_username:u,p_password:p});
     if(btn){btn.textContent='Sign in';btn.disabled=false;}
     if(error)throw error;
+    if(data&&data.locked){if(errEl){errEl.textContent='تم إيقاف الدخول مؤقتاً بعد محاولات خاطئة متكررة. حاول مرة أخرى بعد '+data.minutes+' دقيقة.';errEl.style.display='block';}return;}
     if(!data||!data.token||!data.user){if(errEl){errEl.textContent='Wrong username or password.';errEl.style.display='block';}return;}
     try{localStorage.setItem('s3t_bc_token',data.token);}catch(e){}
     CU=data.user;
@@ -1937,7 +1938,7 @@ async function sessionCheck(){
   if(!CU||!CU.id)return;
   if(sessionExpired()){doSignOut();return;}
   try{
-    var r=await db.from('users').select('*').eq('id',CU.id).limit(1);
+    var r=await db.from('users').select('id,username,full_name,role,branch,active,created_at,deduction_name').eq('id',CU.id).limit(1);
     if(r.error)return; // connection problem: do nothing
     var u=(r.data||[])[0];
     if(!u||u.active===false){doSignOut();return;} // removed, switched off, password changed, or session ended on the server
@@ -8727,7 +8728,7 @@ async function runFullBackup(fmt){
     var tb=BACKUP_TABLES[i];
     if(stat)stat.textContent='جاري نسخ: '+tb+' ('+(i+1)+'/'+BACKUP_TABLES.length+')...';
     try{
-      var{data,error}=await db.from(tb).select('*').limit(100000);
+      var{data,error}=await db.from(tb).select(tb==='users'?'id,username,full_name,role,branch,active,created_at,deduction_name':'*').limit(100000);
       if(error){backup[tb]={_error:error.message};perTable[tb]=[];}
       else{backup[tb]=data||[];perTable[tb]=data||[];totalRows+=(data||[]).length;}
     }catch(e){backup[tb]={_error:String(e)};perTable[tb]=[];}
@@ -8778,7 +8779,7 @@ async function loadUsr(){
   var bc=document.getElementById('backup-card');
   if(bc)bc.style.display=(CU&&CU.role==='owner')?'':'none';
   body.innerHTML='<div style="padding:20px;text-align:center;color:#888">'+t('loadin')+'</div>';
-  var{data}=await db.from('users').select('*').order('full_name');
+  var{data}=await db.from('users').select('id,username,full_name,role,branch,active,created_at,deduction_name').order('full_name');
   if(!data?.length){body.innerHTML='<div style="padding:20px;text-align:center;color:#888">No users found.</div>';return;}
   body.innerHTML='';
   data.forEach(function(u){
@@ -14252,16 +14253,32 @@ function s3pill(s) {
 }
 function s3msg(id, txt, bad) { var el = document.getElementById(id); if (el) { el.textContent = txt; el.style.color = bad ? '#a32d2d' : '#2b6b1d'; } }
 
+/* U27: employees never see raw database errors, table names or codes; the original goes to the console for support */
+function rdSafeErr(m) {
+  var t = String(m == null ? '' : m), low = t.toLowerCase();
+  var tech = /permission denied|row-level security|violates|duplicate key|null value in column|relation "|column "|syntax error|pgrst|jwt|invalid input syntax|function .*does not exist|failed to fetch|networkerror|typeerror|undefined|is not defined|cannot read|unexpected token|\bsql\b|constraint/i;
+  if (!tech.test(t) && !/^error[: ]/i.test(t.trim())) return t;
+  try { console.warn('[server message]', t); } catch (e) {}
+  if (/failed to fetch|networkerror|load failed/i.test(low)) return 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.';
+  if (/permission denied|row-level security|not allowed/i.test(low)) return 'لا تملك صلاحية لهذا الإجراء.';
+  if (/duplicate key|already exists/i.test(low)) return 'هذا السجل موجود بالفعل.';
+  if (/null value in column|not-null/i.test(low)) return 'بيانات ناقصة: أكمل الحقول المطلوبة.';
+  if (/invalid input syntax|out of range|numeric field overflow/i.test(low)) return 'قيمة غير صالحة في أحد الحقول.';
+  if (/jwt|انتهت الجلسة/i.test(low)) return 'انتهت الجلسة — سجّل الدخول من جديد.';
+  var ar = t.match(/[\u0600-\u06FF][^"]*$/);  // keep a business message the server wrote in Arabic
+  if (ar && ar[0].length > 6 && !/[a-z_]{4,}\./i.test(ar[0])) return ar[0].trim();
+  return 'حدث خطأ غير متوقع. حاول مرة أخرى، وإن تكرر أبلغ المسؤول.';
+}
 async function s3rpc(fn, args, msgId) {
   var r = await db.rpc(fn, args || {});
-  if (r.error) { var m = r.error.message || String(r.error); S3.lastErr = {fn: fn, msg: m, at: Date.now()}; if (msgId) s3msg(msgId, m, true); toast(m, true); var er = new Error(m); er.s3 = true; throw er; }
+  if (r.error) { var raw = r.error.message || String(r.error), m = rdSafeErr(raw); S3.lastErr = {fn: fn, msg: m, raw: raw, at: Date.now()}; if (msgId) s3msg(msgId, m, true); toast(m, true); var er = new Error(m); er.s3 = true; throw er; }
   return r.data;
 }
 async function s3sel(table, cols, f) {
   var q = db.from(table).select(cols);
   if (f) q = f(q);
   var r = await q;
-  if (r.error) { toast(table + ': ' + r.error.message, true); return []; }
+  if (r.error) { toast(rdSafeErr(r.error.message), true); return []; }
   return r.data || [];
 }
 
@@ -16503,6 +16520,29 @@ if (typeof window.clearTaskFilters !== 'function') {
     try { if (typeof loadTasks === 'function') loadTasks(); } catch (e) {}
   };
 }
+
+/* U27: friendly error toasts everywhere (older screens print 'Error: …' with the raw message), and the idle timeout:
+   the page tells the server the employee is active (real input, not timers); after the idle limit the session ends. */
+(function () {
+  if (typeof toast === 'function' && !window.__rdToastWrapped) {
+    var _t = toast; window.__rdToastWrapped = true;
+    toast = function (m, e) { return _t(e ? rdSafeErr(String(m || '').replace(/^error:\s*/i, '')) : m, e); };
+  }
+  var last = 0, active = false;
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { document.addEventListener(ev, function () { active = true; }, {passive: true, capture: true}); });
+  setInterval(async function () {
+    if (!active || typeof db === 'undefined' || typeof CU === 'undefined' || !CU) return;
+    if (Date.now() - last < 4 * 60 * 1000) return;
+    active = false; last = Date.now();
+    try {
+      var r = await db.rpc('app_touch', {});
+      if (!r.error && r.data === false && typeof doSignOut === 'function') {
+        doSignOut();
+        var le = document.getElementById('le'); if (le) { le.textContent = 'انتهت الجلسة بسبب عدم النشاط — سجّل الدخول من جديد.'; le.style.display = 'block'; }
+      }
+    } catch (e) {}
+  }, 30000);
+})();
 </script></body>
 </html>
 <script>
