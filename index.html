@@ -729,6 +729,135 @@ button.rd-coa-tg:hover{background:#F2F4F7}.rd-coa tr.rd-coa-off td{color:#98A2B3
 .rd-fj-grp{padding:10px 0 4px;border-top:1px solid #EAECF0}.rd-fj-grp:first-of-type{border-top:0}
 .rd-fj-grp-appr{background:#F5F8FF;border:1px solid #D1E0FF;border-radius:10px;padding:10px 12px;margin-top:10px}
 .rd-fj-lock{color:#475467;font-size:13px;padding:4px 0}
+
+/* ===== Finance UX wave 1 (Stage 3 TEST, 27 Dec 2026) – presentation only.
+   Scoped to the finance screens with body.fx-fin; nothing here changes what a role may do. ===== */
+
+/* calmer page: the owner's backup reminder stays on the home page, not on every finance screen */
+body.fx-fin #backup-nudge{display:none!important}
+
+/* page header: title, one line of purpose, one primary action */
+body.fx-fin .rd-ph{align-items:flex-end;margin-bottom:20px}
+body.fx-fin .rd-ph h1{font-size:24px;font-weight:600;letter-spacing:-.2px;margin:0 0 4px}
+body.fx-fin .rd-ph p{font-size:13.5px;color:var(--bc-mute);max-width:760px;margin:0}
+
+/* figure cards: label, value, one short line; no colour unless it means something */
+body.fx-fin .rd-kpis{gap:12px;margin-bottom:18px}
+body.fx-fin .rd-kpi{padding:16px 18px;border-radius:12px;box-shadow:none}
+body.fx-fin .rd-kpi>span{font-size:13px;font-weight:500;color:var(--bc-mute)}
+body.fx-fin .rd-kpi>b{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+body.fx-fin .rd-kpi>small{font-size:13px;color:var(--bc-ink-2);font-variant-numeric:tabular-nums}
+body.fx-fin .rd-kpi .why{font-size:12px;color:var(--bc-mute);border-top:0;padding-top:2px;margin-top:4px}
+
+/* the role line: one compact line instead of a large box */
+.fx-role{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:8px 12px;border-radius:10px;background:var(--rd-neu-bg);color:var(--bc-ink-2);font-size:13px}
+.fx-role b{font-weight:600;color:var(--bc-ink)}
+.fx-role .fx-role-more{color:var(--bc-mute)}
+
+/* tables: readable rows, sticky header, numbers in fixed-width digits at the column end */
+body.fx-fin .s3t{border-collapse:separate;border-spacing:0;width:100%}
+body.fx-fin .s3t thead th{position:sticky;top:0;z-index:1;background:#F9FAFB;font-size:12.5px;font-weight:600;color:var(--bc-mute);height:40px;border-bottom:1px solid var(--bc-line);white-space:nowrap}
+body.fx-fin .s3t td{height:44px;font-size:14px;vertical-align:middle;border-bottom:1px solid #F0F2F5}
+body.fx-fin .s3t tbody tr:hover td{background:#FAFBFC}
+body.fx-fin .s3t .n,body.fx-fin .s3t td.n,body.fx-fin .s3t th.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.fx-fin .s3t tfoot th,body.fx-fin .s3t tfoot td{font-weight:600;background:#F9FAFB;font-variant-numeric:tabular-nums}
+.fx-neg{color:var(--bc-danger)}
+.fx-num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+body.fx-fin .s3t a{color:var(--bc-ink);text-decoration:none;font-weight:500}
+body.fx-fin .s3t a:hover{color:var(--bc-brand);text-decoration:underline}
+body.fx-fin .fx-code{display:inline-block;direction:ltr;unicode-bidi:isolate;color:var(--bc-mute);font-variant-numeric:tabular-nums;margin-left:10px;font-size:13px;font-weight:500}
+body.fx-fin .s3scroll{max-height:none}
+body.fx-fin .s3card{border-radius:12px;padding:20px}
+body.fx-fin .s3card>h3{font-size:17px;font-weight:600;margin:0 0 12px}
+
+/* in-page tabs (one report at a time instead of one very long page) */
+.fx-tabs{display:flex;gap:4px;border-bottom:1px solid var(--bc-line);margin:0 0 18px;overflow-x:auto;scrollbar-width:none}
+.fx-tabs::-webkit-scrollbar{display:none}
+.fx-tabs button{flex:none;height:42px;padding:0 16px;border:0;background:none;font:500 14px var(--bc-font);color:var(--bc-mute);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.fx-tabs button:hover{color:var(--bc-ink)}
+.fx-tabs button.on{color:var(--bc-ink);font-weight:600;border-bottom-color:var(--bc-brand)}
+.fx-tabs button:focus-visible{outline:2px solid var(--bc-brand);outline-offset:-2px}
+.fx-pane{display:none}
+.fx-pane.on{display:block}
+
+/* summary strip above a report */
+.fx-sum{display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:12px 16px;border-radius:10px;background:#F9FAFB;margin:0 0 14px;font-size:13.5px;color:var(--bc-mute)}
+.fx-sum b{font-size:16px;font-weight:600;color:var(--bc-ink);font-variant-numeric:tabular-nums;margin-inline-start:6px}
+
+/* filter bar: labelled fields in one row */
+body.fx-fin .rd-tools{gap:10px;align-items:flex-end;flex-wrap:wrap}
+.fx-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:500;color:var(--bc-mute)}
+.fx-field input,.fx-field select{height:40px}
+
+/* entry drawer: required first, optional collapsed, totals and actions always visible */
+.fx-more{margin:6px 0 4px;border:1px solid var(--bc-line);border-radius:10px;background:#FCFCFD}
+.fx-more>summary{cursor:pointer;list-style:none;padding:10px 14px;font-size:13.5px;font-weight:500;color:var(--bc-ink-2)}
+.fx-more>summary::-webkit-details-marker{display:none}
+.fx-more>summary::before{content:'+';display:inline-block;width:18px;font-weight:600;color:var(--bc-mute)}
+.fx-more[open]>summary::before{content:'−'}
+.fx-more>.fx-more-b{padding:0 14px 10px}
+.fx-req::after{content:' *';color:var(--bc-danger)}
+.fx-foot{position:sticky;bottom:-18px;background:#fff;border-top:1px solid var(--bc-line);margin:14px -22px -18px;padding:12px 22px 16px;z-index:2}
+.fx-foot .rd-next{margin:0 0 10px!important}
+.fx-foot .s3row{margin:0!important}
+
+/* finance centre: only the lists that have something to do */
+.fx-clear{display:flex;align-items:flex-start;gap:10px;padding:14px 16px;border:1px dashed var(--bc-line);border-radius:12px;background:#fff;color:var(--bc-mute);font-size:13.5px;margin:0 0 16px}
+.fx-clear b{color:var(--bc-ink);font-weight:600}
+
+/* checks: name and result only */
+#s3-gates .rd-ltr{display:none}
+.fx-info-h td{background:#F9FAFB!important;font-weight:600;color:var(--bc-mute);font-size:12.5px}
+
+/* date fields show day/month/year */
+body.fx-fin input[type=date]{font-variant-numeric:tabular-nums}
+
+@media(max-width:768px){
+  body.fx-fin .rd-kpis{grid-template-columns:1fr 1fr!important}
+  body.fx-fin .rd-kpi .why{display:none}
+  body.fx-fin .rd-kpi>b{font-size:22px}
+  body.fx-fin .rd-ph h1{font-size:20px}
+  .fx-tabs button{padding:0 12px;font-size:13.5px}
+  .fx-foot{margin:14px -16px -18px;padding:12px 16px 16px}
+}
+
+/* ===== wave 1b: finance dashboard, account search, date echo (presentation only) ===== */
+.fx-sec{margin:0 0 32px}
+.fx-sec h2{font-size:18px;font-weight:600;margin:0 0 12px;color:var(--bc-ink)}
+.fx-sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.fx-sec-h h2{margin:0}
+.fx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fx-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:right;font:inherit;background:#fff;border:1px solid var(--bc-line);border-radius:12px;padding:16px 18px;cursor:pointer;min-height:112px;position:relative;transition:border-color .15s,box-shadow .15s}
+.fx-card:hover{border-color:#B8C4D6;box-shadow:0 2px 8px rgba(16,24,40,.06)}
+.fx-card:focus-visible{outline:3px solid #9DBCF0;outline-offset:2px}
+.fx-card .l{font-size:13px;font-weight:500;color:var(--bc-mute)}
+.fx-card b{font-size:26px;font-weight:600;color:var(--bc-ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.fx-card b .u{font-size:13px;font-weight:500;color:var(--bc-mute)}
+.fx-card small{font-size:12.5px;color:var(--bc-ink-2);line-height:1.5}
+.fx-card .go{position:absolute;left:14px;top:14px;font-style:normal;font-size:12px;color:var(--bc-brand);opacity:0;transition:opacity .15s}
+.fx-card:hover .go,.fx-card:focus-visible .go{opacity:1}
+.fx-card.act{border-color:#F5C26B;background:#FFFCF5}
+.fx-card.act b{color:#93370D}
+.fx-ok{color:#067647}.fx-bad{color:var(--bc-danger)}
+.fx-card b .fx-ok,.fx-card b .fx-bad{font-size:20px}
+/* account search above each account list in the entry form */
+.fx-acct-q{display:block;width:100%;box-sizing:border-box;margin:0 0 6px;height:36px;padding:0 10px;border:1px solid #D0D5DD;border-radius:8px;font:inherit;font-size:14px;background:#fff}
+.fx-acct-q:focus{outline:none;border-color:var(--bc-brand);box-shadow:0 0 0 3px rgba(30,111,184,.15)}
+.fx-acct-q.none{border-color:var(--bc-danger)}
+/* the chosen date written as day-month-year beside the date box */
+.fx-dmy{display:inline-block;margin-inline-start:10px;font-size:13px;color:var(--bc-mute);direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
+@media (max-width:767px){.fx-cards{grid-template-columns:1fr 1fr}.fx-card{min-height:96px;padding:14px}.fx-card b{font-size:20px}.fx-sec{margin-bottom:24px}}
+/* the journal entry form opens wide on desktop so a line (account, debit, credit, note) fits on one row */
+@media (min-width:1200px){#rd-dw-fj .pn{width:min(1000px,calc(100vw - 280px));max-width:none}#rd-dw-fe .pn{width:min(860px,calc(100vw - 280px));max-width:none}}
+/* phone: entry-form lines as cards with each label above its box (no overlap with the account search) */
+@media (max-width:768px){
+  #rd-fj-tbl.bc-cards>tbody>tr>td,#rd-fe-tbl.bc-cards>tbody>tr>td{padding:4px 0 8px!important;text-align:start;min-height:0;height:auto!important}
+  #rd-fj-tbl.bc-cards>tbody>tr>td::before,#rd-fe-tbl.bc-cards>tbody>tr>td::before{position:static!important;display:block!important;width:auto!important;margin:0 0 4px}
+  #rd-fj-tbl.bc-cards>tbody>tr>td:first-child,#rd-fe-tbl.bc-cards>tbody>tr>td:first-child{border-bottom:0!important;font-weight:400;font-size:14px}
+  #rd-fj-tbl.bc-cards>tbody>tr>td:last-child,#rd-fe-tbl.bc-cards>tbody>tr>td:last-child{text-align:end;padding-bottom:0!important}
+  #rd-fj-tbl.bc-cards>tbody>tr>td:last-child::before,#rd-fe-tbl.bc-cards>tbody>tr>td:last-child::before{display:none!important}
+  #fx-last td{height:auto!important}#fx-last td,#fx-last td *{white-space:normal!important;overflow-wrap:anywhere}
+}
 </style></head>
 <body><div id="s3-testbar" role="status">TEST · brothercond-stage3-test (wkjhnsbyielaqrygcumo) · بيانات تجريبية – ليست الإنتاج</div>
 <style id="bc-intro-css">
@@ -15730,7 +15859,7 @@ async function fjDetail(id) {
   S3.fjCur = g;
   var L = S3.fjRights || (S3.fjRights = await s3rpc('fin_jv_list', {p_status: 'none', p_limit: 1}));
   var lines = g.lines || [], d = 0, c = 0; lines.forEach(function (l) { d += +l.debit || 0; c += +l.credit || 0; });
-  var tbl = '<table class="s3t" id="rd-fj-lines"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th><th>بيان السطر</th></tr></thead><tbody>' +
+  var tbl = '<table class="s3t" id="rd-fj-view"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th><th>بيان السطر</th></tr></thead><tbody>' +
     lines.map(function (l) { return '<tr><td><span class="rd-ltr" style="display:inline-block">' + s3e(l.account_code || '—') + '</span> ' + s3e(l.account_name || '') + '</td><td class="n">' + fjAmt(l.debit) + '</td><td class="n">' + fjAmt(l.credit) + '</td><td>' + s3e(l.note || '') + '</td></tr>'; }).join('') +
     '</tbody><tfoot><tr><td><b>الإجمالي</b></td><td class="n"><b>' + fjMoney(d) + '</b></td><td class="n"><b>' + fjMoney(c) + '</b></td><td>' + (Math.abs(d - c) < 0.005 && d > 0 ? '<span class="s3pill ok">متوازن</span>' : '<span class="s3pill bad">غير متوازن – الفرق ' + fjMoney(Math.abs(d - c)) + '</span>') + '</td></tr></tfoot></table>';
   var h = '<div class="rd-panel" id="rd-fj-panel"><div class="rd-ph" style="margin:0 0 6px"><div><h1 style="font-size:18px" class="rd-ltr">';
@@ -16542,6 +16671,402 @@ if (typeof window.clearTaskFilters !== 'function') {
       }
     } catch (e) {}
   }, 30000);
+})();
+
+/* ===== Finance UX wave 1 (Stage 3 TEST, 27 Dec 2026) – presentation only =====
+   Same database functions, same element ids, same role checks: every action still goes through the database,
+   which decides who may prepare, review, return, approve, post and reverse (U25). This layer only changes
+   how the finance screens look and read: one date format, one amount format, Arabic names instead of internal
+   codes, one report at a time instead of very long pages, and the optional fields of an entry folded away. */
+
+var FX = {
+  fin: ['jv', 'exp', 'rev', 'coa', 'ledger', 'acct', 'checks', 'cust', 'sup'],
+  legacy: ['finc', 'fin'],
+  // ledger sources (internal codes) -> what an employee calls them
+  SRC: {manual: 'قيد يومية', expense: 'مصروف', ac_dispatch: 'صرف جهاز', ac_dispatch_cancel: 'إلغاء صرف جهاز', parts_dispatch: 'صرف قطع غيار',
+    parts_dispatch_return: 'مرتجع قطع غيار', parts_custody: 'عهدة فني', po_receipt: 'استلام مشتريات', stock_count: 'جرد', stock_opening: 'رصيد مخزون افتتاحي',
+    sales_invoice: 'فاتورة بيع', sales_credit_note: 'إشعار دائن لعميل', customer_receipt: 'تحصيل من عميل', customer_advance_application: 'تسوية دفعة مقدمة',
+    direct_sale_return: 'مرتجع بيع مباشر', supplier_invoice: 'فاتورة مورد', supplier_payment: 'دفعة لمورد', supplier_return: 'مرتجع لمورد',
+    supplier_return_refusal: 'رفض مرتجع من المورد', supplier_credit_note: 'إشعار دائن من مورد', supplier_credit_refund: 'استرداد رصيد من مورد',
+    supplier_credit_use: 'استخدام رصيد لدى مورد', customer: 'عميل'},
+  BRANCH: {'Head Office': 'المكتب الرئيسي', 'Madinaty': 'مدينتي', 'Rehab': 'الرحاب', 'Nasr City': 'مدينة نصر'}
+};
+function fxSrc(s) {
+  if (!s) return '—';
+  var p = String(s).split(':'), base = FX.SRC[p[0]] || 'عملية نظام';
+  return p[1] === 'reversal' ? 'عكس ' + base : base;
+}
+function fxDate(v) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(String(v || ''));
+  if (!m) return v ? String(v) : '—';
+  return m[3] + '-' + m[2] + '-' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '');
+}
+function fxMoney(v) { var x = Math.round((parseFloat(v) || 0) * 100) / 100; return x.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
+function fxAmt(v, unit) {  // amount cell: fixed-width digits, minus sign before the number, red when negative
+  var x = parseFloat(v) || 0, s = fxMoney(Math.abs(x));
+  return '<span class="fx-num' + (x < -0.004 ? ' fx-neg' : '') + '">' + (x < -0.004 ? '-' : '') + s + '</span>' + (unit ? ' ج.م' : '');
+}
+function fxTabs(group, list, cur) {
+  return '<div class="fx-tabs" role="tablist" id="fx-tabs-' + group + '">' + list.map(function (t) {
+    return '<button type="button" role="tab" id="fx-tab-' + group + '-' + t[0] + '" aria-selected="' + (t[0] === cur) + '" class="' + (t[0] === cur ? 'on' : '') + '" onclick="fxTab(\'' + group + '\',\'' + t[0] + '\')">' + t[1] + '</button>';
+  }).join('') + '</div>';
+}
+// show one pane of a tab group; the choice is remembered while the screen stays open
+function fxTab(group, key) {
+  S3['fxT_' + group] = key;
+  document.querySelectorAll('#fx-tabs-' + group + ' button').forEach(function (b) { var on = b.id === 'fx-tab-' + group + '-' + key; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.fx-pane[data-g="' + group + '"]').forEach(function (p) { p.classList.toggle('on', p.dataset.k === key); });
+}
+
+/* ---------- which screen is a finance screen ---------- */
+function fxIsFin() {
+  var s3 = document.getElementById('pg-s3'), on = function (id) { var e = document.getElementById(id); return e && e.classList.contains('on'); };
+  if (s3 && s3.classList.contains('on')) return FX.fin.indexOf(S3.tab) >= 0;
+  return on('pg-finc') || on('pg-fin');
+}
+function fxMark() { document.body.classList.toggle('fx-fin', !!fxIsFin()); }
+
+/* ---------- one pass after a finance screen draws: dates, negative amounts, internal codes ---------- */
+var FX_ISO = /^\s*(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)?)?\s*$/;
+function fxPolish(root) {
+  if (!root) return;
+  // dates written as 2026-12-27 or 2026-12-27T15:12… become 27-12-2026 (15:12)
+  root.querySelectorAll('td, .s3muted, .rd-kpi small, .rd-panel dd, .rd-panel .s3muted').forEach(function (el) {
+    if (el.children.length) { el.childNodes.forEach(function (n) { if (n.nodeType === 3 && FX_ISO.test(n.nodeValue)) n.nodeValue = fxDate(n.nodeValue.trim()); }); return; }
+    if (FX_ISO.test(el.textContent)) el.textContent = fxDate(el.textContent.trim());
+  });
+  // amounts written as 500.00- (minus on the wrong side in right-to-left text) become -500.00 in red
+  root.querySelectorAll('td.n, th.n').forEach(function (el) {
+    if (el.children.length || el.dataset.fx) return;
+    var t = el.textContent.trim(), m = /^(-?)([\d,]+(?:\.\d+)?)(-?)$/.exec(t);
+    if (!m) return; el.dataset.fx = '1';
+    var neg = (m[1] || m[3]) && parseFloat(m[2].replace(/,/g, '')) !== 0;
+    el.innerHTML = '<span class="fx-num' + (neg ? ' fx-neg' : '') + '">' + (neg ? '-' : '') + m[2] + '</span>';
+  });
+  // branch names in English become Arabic
+  root.querySelectorAll('td').forEach(function (el) {
+    el.childNodes.forEach(function (n) { if (n.nodeType === 3) { var t = n.nodeValue.trim(); if (FX.BRANCH[t]) n.nodeValue = n.nodeValue.replace(t, FX.BRANCH[t]); } });
+  });
+  // amount columns name their currency once, in the header
+  root.querySelectorAll('#rd-fj-list th.n, #rd-fj-queue th.n').forEach(function (th) { if (th.textContent.trim() === 'القيمة') th.textContent = 'القيمة (ج.م)'; });
+  // date fields show day/month/year
+  root.querySelectorAll('input[type=date]').forEach(function (i) { i.setAttribute('lang', 'en-GB'); });
+}
+function fxPolishNow() {
+  fxMark(); if (!document.body.classList.contains('fx-fin')) return;
+  ['s3-body', 'finc-body', 'pg-fin'].forEach(function (id) { fxPolish(document.getElementById(id)); });
+  document.querySelectorAll('.rd-dw.open, #rd-dw-fj, #rd-dw-fe').forEach(fxPolish);
+  fxAcctTabs(); fxDrawerShape('fj'); fxDrawerShape('fe'); fxChecksShape(); fxRoleLine();
+}
+var fxTimer = null;
+function fxSoon() { if (fxTimer) return; fxTimer = setTimeout(function () { fxTimer = null; try { fxPolishNow(); } catch (e) { console.warn('finance layout', e); } }, 0); }
+(function () {
+  var watch = function () {
+    ['s3-body', 'finc-body', 'pg-fin'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el || el.dataset.fxw) return; el.dataset.fxw = '1';
+      new MutationObserver(fxSoon).observe(el, {childList: true, subtree: true});
+    });
+    fxSoon();
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  // page changes (sidebar, quick search, back) re-check which screen is open
+  var og = window.go; if (typeof og === 'function') window.go = function () { var r = og.apply(this, arguments); fxSoon(); return r; };
+  var oo = window.s3open; if (typeof oo === 'function') window.s3open = function () { var r = oo.apply(this, arguments); fxSoon(); return r; };
+  document.addEventListener('click', function () { setTimeout(fxSoon, 50); }, true);
+})();
+
+/* ---------- the role line: one compact sentence instead of a large box (same facts) ---------- */
+function fxRoleLine() {
+  var b = document.getElementById('s3-body'); if (!b) return;
+  b.querySelectorAll('.rd-next.info').forEach(function (n) {
+    var t = n.querySelector('b'); if (!t || t.textContent.indexOf('صلاحيتك') !== 0 || n.dataset.fx) return;
+    var d = document.createElement('div'); d.className = 'fx-role'; d.setAttribute('role', 'note'); d.dataset.fx = '1';
+    var txt = n.querySelector('div') ? n.querySelector('div').textContent.replace(t.textContent, '').trim() : '';
+    d.innerHTML = '<b>' + s3e(t.textContent) + '</b><span class="fx-role-more">' + s3e(txt) + '</span>';
+    n.replaceWith(d);
+  });
+}
+
+/* ---------- entry drawer: required first, optional folded, totals and buttons pinned to the bottom ---------- */
+function fxDrawerShape(id) {
+  var dw = document.getElementById('rd-dw-' + id); if (!dw || dw.dataset.fx) return; dw.dataset.fx = '1';
+  var card = dw.querySelector('.bd2 > .s3card'); if (!card) return;
+  var ref = document.getElementById('rd-' + id + '-ref'), expl = document.getElementById('rd-' + id + '-expl');
+  var date = document.getElementById('rd-' + id + '-date'), desc = document.getElementById('rd-' + id + '-desc');
+  // required fields carry a visible marker
+  [date, desc].forEach(function (i) { if (i && i.parentNode && i.parentNode.firstChild && i.parentNode.firstChild.nodeType === 3) { var s = document.createElement('span'); s.className = 'fx-req'; s.textContent = i.parentNode.firstChild.nodeValue; i.parentNode.replaceChild(s, i.parentNode.firstChild); } });
+  if (ref && expl && id === 'fj') {
+    // «المرجع» and «الشرح» are optional for a journal entry: fold them under «معلومات إضافية»
+    var det = document.createElement('details'); det.className = 'fx-more'; det.id = 'rd-' + id + '-more';
+    det.innerHTML = '<summary>معلومات إضافية (المرجع، الشرح)</summary><div class="fx-more-b"></div>';
+    var box = det.querySelector('.fx-more-b'), refLbl = ref.closest('label'), explRow = expl.closest('.s3row');
+    var row = document.createElement('div'); row.className = 's3row'; row.appendChild(refLbl); box.appendChild(row); box.appendChild(explRow);
+    desc.closest('.s3row').after(det);
+  } else if (expl && id === 'fe') {
+    // the supporting document stays visible for an expense; only the explanation is folded
+    var det2 = document.createElement('details'); det2.className = 'fx-more'; det2.id = 'rd-' + id + '-more';
+    det2.innerHTML = '<summary>معلومات إضافية (الشرح)</summary><div class="fx-more-b"></div>';
+    var er = expl.closest('.s3row'); er.after(det2); det2.querySelector('.fx-more-b').appendChild(er);
+  }
+  // balance message + save / send buttons stay visible at the bottom of the drawer
+  var bal = document.getElementById('rd-' + id + '-bal'), save = document.getElementById('rd-' + id + '-save'), msg = document.getElementById('rd-' + id + '-msg');
+  if (bal && save) { var foot = document.createElement('div'); foot.className = 'fx-foot'; card.appendChild(foot); foot.appendChild(bal); foot.appendChild(save.closest('.s3row')); if (msg) foot.appendChild(msg); }
+}
+// an entry being edited opens «معلومات إضافية» when it already has a reference or an explanation
+(function () {
+  var of = window.fjFill; if (typeof of !== 'function') return;
+  window.fjFill = async function (kind) {
+    var r = await of.apply(this, arguments), id = kind === 'expense' ? 'fe' : 'fj';
+    fxDrawerShape(id);
+    var d = document.getElementById('rd-' + id + '-more'), ref = document.getElementById('rd-' + id + '-ref'), ex = document.getElementById('rd-' + id + '-expl');
+    if (d) d.open = !!((id === 'fj' && ref && ref.value) || (ex && ex.value));
+    return r;
+  };
+})();
+
+/* ---------- ledger: trial balance, account statement and posted entries as three tabs ---------- */
+async function s3Ledger() {
+  if (!s3in('finance_roles')) { document.getElementById('s3-body').innerHTML = rdPH(RD_SEC.ledger[0], RD_SEC.ledger[1]) + '<div class="s3card">الدفاتر متاحة لأدوار المالية فقط.</div>'; return; }
+  var tb = await s3rpc('fin_trial_balance', {}), jl = await s3rpc('fin_journal_list', {p_limit: 100}), entries = jl || [];
+  var sumD = 0, sumC = 0; (tb || []).forEach(function (r) { if (!r.parent_code) { sumD += +r.debit; sumC += +r.credit; } });
+  var moving = (tb || []).filter(function (r) { return r.is_postable && ((+r.debit) || (+r.credit)); });
+  S3.fxLedAccts = moving;
+  var cur = S3.fxT_led || 'tb', bal = Math.abs(sumD - sumC) < 0.005;
+  var h = rdPH(RD_SEC.ledger[0], 'ميزان المراجعة، وكشف حساب لأي حساب، والقيود المرحّلة. القيد الجديد يُسجَّل من «القيود اليومية» ويمر بالمراجعة والاعتماد.');
+  h += fxTabs('led', [['tb', 'ميزان المراجعة'], ['acct', 'كشف حساب'], ['jl', 'القيود المرحّلة']], cur);
+  // trial balance
+  h += '<div class="fx-pane' + (cur === 'tb' ? ' on' : '') + '" data-g="led" data-k="tb"><div class="s3card" id="s3-tb">' +
+    '<div class="fx-sum"><span>إجمالي المدين<b id="s3-tb-d">' + s3n(sumD, 2) + '</b></span><span>إجمالي الدائن<b id="s3-tb-c">' + s3n(sumC, 2) + '</b></span>' + (bal ? s3pill('متوازن') : s3pill('غير متوازن')) + '<span>المبالغ بالجنيه المصري (ج.م)</span></div>' +
+    '<div class="s3scroll"><table class="s3t"><thead><tr><th>الحساب</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>' +
+    (moving.length ? moving.map(function (r) {
+      return '<tr data-acct="' + s3e(r.code) + '"><td><a href="#" title="عرض كشف الحساب" onclick="s3AcctLedger(\'' + s3e(r.code) + '\');return false"><span class="fx-code">' + s3e(r.code) + '</span>' + s3e(r.name) + '</a></td><td class="n">' + fxAmt(r.debit) + '</td><td class="n">' + fxAmt(r.credit) + '</td><td class="n">' + fxAmt(r.balance) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4"><div class="rd-empty"><b>لا توجد حركات مرحّلة بعد</b></div></td></tr>') +
+    '</tbody><tfoot><tr><td>الإجمالي</td><td class="n">' + fxAmt(sumD) + '</td><td class="n">' + fxAmt(sumC) + '</td><td></td></tr></tfoot></table></div><div class="s3muted" style="margin-top:8px">اضغط على أي حساب لعرض كشفه.</div></div></div>';
+  // account statement
+  h += '<div class="fx-pane' + (cur === 'acct' ? ' on' : '') + '" data-g="led" data-k="acct"><div class="s3card"><div class="rd-tools" style="margin-bottom:14px"><label class="fx-field" style="flex:1 1 320px">الحساب<select id="fx-led-acct" onchange="if(this.value)s3AcctLedger(this.value)"><option value="">— اختر حساباً له حركة —</option>' +
+    moving.map(function (r) { return '<option value="' + s3e(r.code) + '"' + (S3.fxLedCode === r.code ? ' selected' : '') + '>' + s3e(r.code + ' · ' + r.name) + '</option>'; }).join('') + '</select></label></div>' +
+    '<div id="s3-acct-ledger">' + (S3.fxLedCode ? '' : '<div class="rd-empty"><b>اختر حساباً</b>يظهر كل قيد على الحساب مع الرصيد بعد كل حركة.</div>') + '</div></div></div>';
+  // posted entries
+  h += '<div class="fx-pane' + (cur === 'jl' ? ' on' : '') + '" data-g="led" data-k="jl"><div class="s3card" id="s3-jl"><div class="s3scroll"><table class="s3t"><thead><tr><th>رقم القيد</th><th>التاريخ</th><th>البيان</th><th>المصدر</th><th class="n">القيمة (ج.م)</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+    (entries.length ? entries.map(function (e) {
+      var rev = e.reversed_by_id, canRev = !rev && !e.reverses_id && s3in('approver_roles') && e.source === 'manual' && !e.source_id;
+      return '<tr><td><b class="fx-num">' + s3e(e.entry_num) + '</b></td><td>' + fxDate(e.entry_date) + '</td><td>' + s3e(e.description) + '</td><td>' + s3e(fxSrc(e.source)) + '</td><td class="n">' + fxAmt(e.total_debit) + '</td><td>' +
+        (rev ? s3pill('reversed') : e.reverses_id ? s3pill('reversal') : s3pill('posted')) + '</td><td>' +
+        (canRev ? '<input id="s3-jr-' + s3e(e.id) + '" placeholder="سبب العكس" aria-label="سبب العكس" style="width:130px"> <button class="s3btn warn" data-j="' + s3e(e.id) + '" onclick="s3JournalReverse(this.dataset.j)">عكس</button>' : '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7"><div class="rd-empty"><b>لا توجد قيود مرحّلة بعد</b></div></td></tr>') +
+    '</tbody></table></div><div class="s3msg" id="s3-jl-msg"></div><div class="s3muted" style="margin-top:8px">آخر 100 قيد. القيود المرحّلة لا تُعدَّل ولا تُحذف؛ تُصحَّح بقيد عكسي.</div></div>' +
+    '<div id="s3-me-moved" class="fx-clear"><div><b>قيد جديد؟</b> القيود اليدوية والمصروفات تُسجَّل من «القيود اليومية» و«تسجيل المصروفات»، وتمر بالمراجعة والاعتماد قبل ترحيلها هنا.</div><button class="s3btn alt" onclick="if(window.RD&&RD.open)RD.open(\'s3:jv\')">فتح القيود اليومية</button></div></div>';
+  document.getElementById('s3-body').innerHTML = h;
+  if (S3.fxLedCode && cur === 'acct') s3AcctLedger(S3.fxLedCode, true);
+}
+async function s3AcctLedger(code, stay) {
+  S3.fxLedCode = code; if (!stay) fxTab('led', 'acct');
+  var sel = document.getElementById('fx-led-acct'); if (sel) sel.value = code;
+  var a = (S3.fxLedAccts || []).filter(function (x) { return x.code === code; })[0] || {};
+  var rows = await s3rpc('fin_account_ledger', {p_code: code}) || [];
+  var d = rows.reduce(function (s, r) { return s + (+r.debit || 0); }, 0), c = rows.reduce(function (s, r) { return s + (+r.credit || 0); }, 0);
+  var last = rows.length ? rows[rows.length - 1].running : 0;
+  document.getElementById('s3-acct-ledger').innerHTML = '<h3 style="margin:0 0 10px;font-size:16px;font-weight:600">كشف حساب <span class="fx-code">' + s3e(code) + '</span>' + s3e(a.name || '') + '</h3>' +
+    '<div class="fx-sum"><span>عدد الحركات<b>' + rows.length + '</b></span><span>مدين<b>' + fxAmt(d) + '</b></span><span>دائن<b>' + fxAmt(c) + '</b></span><span>الرصيد الختامي<b>' + fxAmt(last) + '</b></span></div>' +
+    '<div class="s3scroll"><table class="s3t" id="s3-acct-rows"><thead><tr><th>التاريخ</th><th>رقم القيد</th><th>البيان</th><th class="n">مدين</th><th class="n">دائن</th><th class="n">الرصيد</th></tr></thead><tbody>' +
+    (rows.length ? rows.map(function (r) { return '<tr><td>' + fxDate(r.entry_date) + '</td><td><span class="fx-num">' + s3e(r.entry_num) + '</span></td><td>' + s3e(r.description) + '</td><td class="n">' + (+r.debit ? fxAmt(r.debit) : '—') + '</td><td class="n">' + (+r.credit ? fxAmt(r.credit) : '—') + '</td><td class="n">' + fxAmt(r.running) + '</td></tr>'; }).join('')
+      : '<tr><td colspan="6"><div class="rd-empty"><b>لا توجد حركات على هذا الحساب</b></div></td></tr>') + '</tbody></table></div>';
+}
+
+/* ---------- accounts & reports: one report at a time ---------- */
+var FX_ACCT = [['is', 'قائمة الدخل', ['s3-rpt-is']], ['tb', 'ميزان المراجعة', ['s3-rpt-tb']], ['inv', 'المخزون', ['s3-rpt-val', 's3-prod-accts']], ['sup', 'حسابات الموردين', ['s3-sup-accts']], ['tax', 'مسودات الضرائب', ['s3-k2']], ['k34', 'طريقة تكلفة الصرف', ['s3-k34']]];
+function fxAcctTabs() {
+  var b = document.getElementById('s3-body'); if (!b || S3.tab !== 'acct' || !document.getElementById('s3-k34') || document.getElementById('fx-tabs-acct')) return;
+  var have = FX_ACCT.filter(function (t) { return t[2].some(function (id) { return document.getElementById(id); }); });
+  var cur = S3.fxT_acct && have.some(function (t) { return t[0] === S3.fxT_acct; }) ? S3.fxT_acct : have[0][0];
+  var wrap = document.createElement('div'); wrap.innerHTML = fxTabs('acct', have.map(function (t) { return [t[0], t[1]]; }), cur);
+  var bar = wrap.firstChild, panes = [];
+  have.forEach(function (t) {
+    var p = document.createElement('div'); p.className = 'fx-pane' + (t[0] === cur ? ' on' : ''); p.dataset.g = 'acct'; p.dataset.k = t[0];
+    t[2].forEach(function (id) { var c = document.getElementById(id); if (c) p.appendChild(c); });
+    panes.push(p);
+  });
+  // emptied two-column wrappers are dropped; the page header stays on top
+  b.querySelectorAll('.s3grid').forEach(function (g) { if (!g.querySelector('.s3card')) g.remove(); });
+  var ph = b.querySelector('.rd-ph'); if (ph) ph.after(bar); else b.insertBefore(bar, b.firstChild);
+  var at = bar; panes.forEach(function (p) { at.after(p); at = p; });
+  // the cost-method switch is a system setting: say so plainly at the top of its tab
+  var k = document.getElementById('s3-k34'); if (k && !k.querySelector('.fx-set')) { var n = document.createElement('div'); n.className = 'fx-role fx-set'; n.innerHTML = '<b>إعداد نظام مؤقت</b><span class="fx-role-more">يغيّره المالك فقط، ويُسجَّل كل تغيير. لم يختر المحاسب الطريقة النهائية بعد.</span>'; k.insertBefore(n, k.firstChild); }
+  // tax drafts: show the printed amounts as words, not as raw data
+  document.querySelectorAll('#s3-k2-out td').forEach(function (td) {
+    var t = td.textContent.trim(); if (t.charAt(0) !== '{') return;
+    try { var o = JSON.parse(t); td.textContent = Object.keys(o).map(function (key) { return ({schedule_tax: 'ضريبة الجدول', vat: 'ضريبة القيمة المضافة', net: 'الصافي', total: 'الإجمالي', tax: 'الضريبة', rate: 'النسبة'}[key] || 'قيمة') + ': ' + (typeof o[key] === 'number' ? fxMoney(o[key]) : o[key]); }).join(' · '); } catch (e) {}
+  });
+}
+
+/* ---------- checks: plain names, problems first, information apart ---------- */
+function fxChecksShape() {
+  var g = document.getElementById('s3-gates'); if (!g || g.dataset.fx) return;
+  var tb = g.querySelector('tbody'); if (!tb || !tb.children.length) return; g.dataset.fx = '1';
+  var rows = Array.from(tb.querySelectorAll('tr[data-gate]'));
+  var bad = rows.filter(function (r) { return !r.dataset.gate.startsWith('info_') && !r.querySelector('[data-st=ok]'); });
+  var ok = rows.filter(function (r) { return !r.dataset.gate.startsWith('info_') && r.querySelector('[data-st=ok]'); });
+  var info = rows.filter(function (r) { return r.dataset.gate.startsWith('info_'); });
+  bad.concat(ok).forEach(function (r) { tb.appendChild(r); });
+  if (info.length) { var hdr = document.createElement('tr'); hdr.className = 'fx-info-h'; hdr.innerHTML = '<td colspan="2">معلومات للمحاسب (ليست فحوصاً)</td>'; tb.appendChild(hdr); info.forEach(function (r) { tb.appendChild(r); }); }
+}
+
+/* ---------- finance centre: only lists that have something to do; the empty ones in one line ---------- */
+(function () {
+  var os = window.fincSection, orr = window.fincRender;
+  if (typeof os !== 'function' || typeof orr !== 'function') return;
+  window.fincSection = function (id, icon, title, sub, count) { if (!count) { (FX.fincEmpty = FX.fincEmpty || []).push(title); return ''; } return os.apply(this, arguments); };
+  window.fincRender = function () {
+    FX.fincEmpty = []; var r = orr.apply(this, arguments);
+    var el = document.getElementById('finc-body'), grid = el && el.querySelector('div[dir=rtl] > div[style*="grid"]');
+    if (el && FX.fincEmpty.length && grid && !el.querySelector('.fx-clear')) {
+      var n = document.createElement('div'); n.className = 'fx-clear'; n.setAttribute('role', 'status');
+      n.innerHTML = '<div><b>لا شيء بانتظارك في:</b> ' + FX.fincEmpty.map(s3e).join('، ') + '.</div>'; grid.after(n);
+    }
+    return r;
+  };
+})();
+
+/* =====================================================================================================
+   Finance UX wave 1b (Stage 3 TEST, 27 Dec 2026, local first) – presentation and navigation only.
+   Reads only through the database functions the finance screens already use; every action still goes
+   through the same functions and role rules (finance prepares; owner / finance manager approve and post).
+   ===================================================================================================== */
+FX.fin.push('fdash');
+if (typeof RD_SEC !== 'undefined') RD_SEC.fdash = ['لوحة المالية', 'ما ينتظرك اليوم، والنقدية، والأرصدة المستحقة، وسلامة الدفاتر. اضغط أي رقم لفتح السجلات التي وراءه.'];
+function fxRole() { try { return (typeof CU !== 'undefined' && CU && CU.role) || ''; } catch (e) { return ''; } }
+function fxInG(g) { var G = (window.RD && RD.groups) || (window.S3 && S3.groups); return !!(G && G[g] && G[g].indexOf(fxRole()) >= 0); }
+
+/* ---------- status colours: only what needs attention is coloured; reversed and cancelled are neutral ---------- */
+if (typeof FJ_TONE !== 'undefined') { FJ_TONE.submitted = 'info'; FJ_TONE.returned = 'wait'; FJ_TONE.cancelled = ''; }
+if (typeof fjPill === 'function') {
+  var fxPill0 = fjPill;
+  window.fjPill = function (st, rev) { return rev ? '<span class="s3pill" data-st="reversed">مُرحّل ثم عُكس</span>' : fxPill0(st, false); };
+}
+
+/* ---------- navigation: finance split into daily work and accounting; finance staff see it first ---------- */
+(function () {
+  if (!window.RD || !RD.NAV) return;
+  var N = RD.NAV, gi = -1; N.forEach(function (g, i) { if (g.ge === 'Finance') gi = i; }); if (gi < 0) return;
+  var by = {}; N[gi].items.forEach(function (it) { by[it.k] = it; });
+  by['s3:fdash'] = {k: 's3:fdash', l: 'لوحة المالية', le: 'Finance overview', ic: 'finc', s3: 'fdash', show: function () { return fxInG('finance_roles'); }};
+  var pick = function (ks) { return ks.map(function (k) { return by[k]; }).filter(Boolean); };
+  var fG = {g: 'المالية', ge: 'Finance', items: pick(['s3:fdash', 's3:jv', 's3:exp', 's3:rev', 'finc', 'fin'])};
+  var aG = {g: 'المحاسبة والتقارير', ge: 'Accounting & reports', items: pick(['s3:coa', 's3:ledger', 's3:acct', 's3:checks'])};
+  // nothing is lost: any finance entry not placed above stays in the finance group
+  N[gi].items.forEach(function (it) { if (fG.items.indexOf(it) < 0 && aG.items.indexOf(it) < 0) fG.items.push(it); });
+  N.splice(gi, 1, fG, aG);
+  var BASE = N.slice(), last = null;
+  FX.navOrder = function () {
+    var r = fxRole(); if (r === last) return; last = r;
+    var want = (r === 'finance' || r === 'finance_manager') ? [BASE[0], fG, aG].concat(BASE.filter(function (g) { return g !== BASE[0] && g !== fG && g !== aG; })) : BASE;
+    if (want.every(function (g, i) { return N[i] === g; })) return;
+    N.length = 0; want.forEach(function (g) { N.push(g); });
+    if (RD.renderNav) RD.renderNav();
+  };
+  setInterval(function () { try { FX.navOrder(); } catch (e) {} }, 800);
+})();
+
+/* ---------- finance dashboard ---------- */
+async function fxRpc(fn, args) { try { var r = await db.rpc(fn, args || {}); return r.error ? null : r.data; } catch (e) { return null; } }
+function fxCard(label, value, sub, go, tone, id) {
+  return '<button type="button" class="fx-card' + (tone ? ' ' + tone : '') + '"' + (id ? ' id="' + id + '"' : '') + ' onclick="' + go + '"><span class="l">' + label + '</span><b>' + value + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '<i class="go" aria-hidden="true">فتح ‹</i></button>';
+}
+function fxGo(k, set) { if (set) Object.keys(set).forEach(function (x) { S3[x] = set[x]; }); RD.open(k); }
+function fxNewEntry(kind) {
+  RD.open(kind === 'expense' ? 's3:exp' : 's3:jv');
+  var n = 0, t = setInterval(function () { if (document.getElementById('rd-fj-new') || ++n > 40) { clearInterval(t); if (document.getElementById('rd-fj-new')) fjNew(kind); } }, 150);
+}
+async function fxDash() {
+  var b = document.getElementById('s3-body');
+  if (!fxInG('finance_roles')) { b.innerHTML = rdPH(RD_SEC.fdash[0], '') + '<div class="s3card">لوحة المالية متاحة لأدوار المالية فقط.</div>'; return; }
+  var R = await Promise.all([fxRpc('fin_jv_list', {p_status: 'all', p_limit: 1000}), fxRpc('fin_trial_balance', {}), fxRpc('rpt_customer_balances', {}), fxRpc('s3_supplier_accounts', {}), fxRpc('s3_reconcile', {}), fxRpc('fin_journal_list', {p_limit: 6})]);
+  var L = R[0] || {}, rows = (L.rows || []).filter(function (r) { return r.kind !== 'old_manual'; }), tb = R[1], cb = R[2], sa = R[3], g = R[4], jl = R[5] || [];
+  var cnt = function (f) { return rows.filter(f).length; }, sum = function (a, k) { return (a || []).reduce(function (s, x) { return s + (+x[k] || 0); }, 0); };
+  var acts = L.can_prepare ? rdBtn('قيد يومية جديد', "fxNewEntry('journal')", '', 'fx-new-jv') + rdBtn('مصروف جديد', "fxNewEntry('expense')", 'alt', 'fx-new-exp') : '';
+  var h = rdPH(RD_SEC.fdash[0], RD_SEC.fdash[1], acts);
+  // 1. what is waiting
+  var mineAct = cnt(function (r) { return r.can_act; }), drafts = cnt(function (r) { return r.mine && r.status === 'draft'; }), ret = cnt(function (r) { return r.status === 'returned'; }),
+    revd = cnt(function (r) { return r.status === 'reviewed'; }), appr = cnt(function (r) { return r.status === 'approved'; }), subm = cnt(function (r) { return r.status === 'submitted'; });
+  h += '<section class="fx-sec" aria-labelledby="fx-h-wait"><h2 id="fx-h-wait">ما ينتظرك</h2><div class="fx-cards">' +
+    fxCard('ينتظر إجراءك', mineAct, L.can_approve ? 'اعتماد أو ترحيل أو إعادة للمحاسب' : 'مراجعة، أو تصحيح ما أُعيد إليك', "fxGo('s3:rev',{fjQF:null,fjSel:null})", mineAct ? 'act' : '', 'fx-c-act') +
+    fxCard('مسوداتي', drafts, 'قيود ومصروفات لم تُرسل بعد', "fxGo('s3:jv',{fjF:'draft',fjSel:null})", '', 'fx-c-draft') +
+    fxCard('مُعاد للتصحيح', ret, 'أعادها المالك أو مدير الحسابات مع السبب', "fxGo('s3:jv',{fjF:'returned',fjSel:null})", ret ? 'act' : '', 'fx-c-ret') +
+    fxCard('بانتظار مراجعة المحاسب', subm, '', "fxGo('s3:rev',{fjQF:'submitted',fjSel:null})", '', 'fx-c-sub') +
+    fxCard('بانتظار الاعتماد', revd, 'يعتمدها المالك أو مدير الحسابات', "fxGo('s3:rev',{fjQF:'reviewed',fjSel:null})", '', 'fx-c-rev') +
+    fxCard('معتمد – بانتظار الترحيل', appr, '', "fxGo('s3:rev',{fjQF:'approved',fjSel:null})", '', 'fx-c-appr') + '</div></section>';
+  // 2. cash and balances
+  var row = function (c) { return (tb || []).filter(function (r) { return r.code === c; })[0]; };
+  var cash = row('131'), banks = (tb || []).filter(function (r) { return r.is_postable && r.parent_code === '132'; });
+  var recv = cb ? sum(cb, 'receivable') : null, adv = cb ? sum(cb, 'advances_held') : null, pay = sa ? sum(sa, 'balance') : null;
+  var money = function (v) { return v == null ? '—' : fxAmt(v) + ' <span class="u">ج.م</span>'; };
+  h += '<section class="fx-sec" aria-labelledby="fx-h-cash"><h2 id="fx-h-cash">النقدية والأرصدة</h2><div class="fx-cards">' +
+    fxCard('الخزينة', money(cash ? cash.balance : null), cash ? 'رصيد حساب 131 بعد آخر قيد مُرحّل' : 'غير متاح', "fxGo('s3:ledger',{fxT_led:'acct',fxLedCode:'131'})", '', 'fx-c-cash') +
+    fxCard('البنوك', money(tb ? sum(banks, 'balance') : null), banks.length ? banks.length + ' حساب بنكي' : 'لا توجد حسابات بنكية بحركة', "fxGo('s3:ledger',{fxT_led:'tb'})", '', 'fx-c-bank') +
+    fxCard('مستحق على العملاء', money(recv), adv ? 'دفعات مقدمة محتجزة: ' + fxAmt(adv) + ' ج.م' : '', "fxGo('s3:cust')", '', 'fx-c-recv') +
+    fxCard('مستحق للموردين', money(pay), sa ? sa.length + ' مورد' : '', "fxGo('s3:sup',{sup:null})", '', 'fx-c-pay') + '</div></section>';
+  // 3. books health
+  var top = (tb || []).filter(function (r) { return !r.parent_code; }), d = sum(top, 'debit'), c = sum(top, 'credit'), bal = tb && Math.abs(d - c) < 0.005;
+  var gates = g ? Object.keys(g).filter(function (k) { return k.indexOf('info_') !== 0; }) : [], bad = gates.filter(function (k) { return g[k] !== true; });
+  var month = s3today().slice(0, 7), pm = rows.filter(function (r) { return r.status === 'posted' && String(r.entry_date).slice(0, 7) === month; });
+  h += '<section class="fx-sec" aria-labelledby="fx-h-health"><h2 id="fx-h-health">سلامة الدفاتر</h2><div class="fx-cards">' +
+    fxCard('ميزان المراجعة', tb ? (bal ? '<span class="fx-ok">متوازن</span>' : '<span class="fx-bad">غير متوازن</span>') : '—', tb ? 'مدين ' + fxMoney(d) + ' = دائن ' + fxMoney(c) : '', "fxGo('s3:ledger',{fxT_led:'tb'})", tb && !bal ? 'act' : '', 'fx-c-tb') +
+    fxCard('فحوص المطابقة', g ? (bad.length ? '<span class="fx-bad">' + bad.length + ' تحتاج مراجعة</span>' : '<span class="fx-ok">كلها سليمة</span>') : '—', g ? gates.length + ' فحصاً تلقائياً' : '', "fxGo('s3:checks')", bad.length ? 'act' : '', 'fx-c-chk') +
+    fxCard('مُرحّل هذا الشهر', pm.length, fxMoney(sum(pm, 'total')) + ' ج.م', "fxGo('s3:jv',{fjF:'posted',fjSel:null})", '', 'fx-c-month') + '</div></section>';
+  // 4. latest posted entries
+  h += '<section class="fx-sec" aria-labelledby="fx-h-last"><div class="fx-sec-h"><h2 id="fx-h-last">آخر القيود المُرحّلة</h2><button type="button" class="s3btn alt" onclick="fxGo(\'s3:ledger\',{fxT_led:\'jl\'})">كل القيود</button></div>' +
+    '<div class="s3card" style="padding:0"><div class="s3scroll"><table class="s3t" id="fx-last"><thead><tr><th>رقم القيد</th><th>التاريخ</th><th>البيان</th><th>المصدر</th><th class="n">القيمة (ج.م)</th></tr></thead><tbody>' +
+    (jl.length ? jl.map(function (e) { return '<tr><td><span class="fx-num">' + s3e(e.entry_num) + '</span></td><td>' + fxDate(e.entry_date) + '</td><td>' + s3e(e.description || '') + '</td><td>' + s3e(fxSrc(e.source)) + '</td><td class="n">' + fxAmt(e.total_debit) + '</td></tr>'; }).join('')
+      : '<tr><td colspan="5"><div class="rd-empty"><b>لا توجد قيود مُرحّلة بعد</b></div></td></tr>') + '</tbody></table></div></div></section>';
+  b.innerHTML = h;
+}
+(function () {
+  var so = window.s3open; if (typeof so !== 'function') return;
+  window.s3open = function (tab) {
+    if ((tab || S3.tab) !== 'fdash') return so.apply(this, arguments);
+    S3.tab = 'fdash';
+    document.querySelectorAll('.pg').forEach(function (p) { p.classList.remove('on'); });
+    document.getElementById('pg-s3').classList.add('on');
+    var pt = document.getElementById('ptitle'); if (pt) pt.textContent = RD_SEC.fdash[0];
+    var ta = document.getElementById('tact'); if (ta) ta.innerHTML = '';
+    document.getElementById('s3-tabs').innerHTML = '';
+    document.getElementById('s3-body').innerHTML = '<div class="s3muted" style="padding:30px 0">جارٍ التحميل…</div>';
+    return s3boot().then(fxDash).then(function () { if (window.RD) RD.soon(); fxSoon(); })
+      .catch(function (e) { document.getElementById('s3-body').innerHTML = '<div class="s3card">' + rdNext('bad', 'تعذّر فتح هذه الصفحة', '<br>' + s3e(e.message)) + '</div>'; });
+  };
+})();
+
+/* ---------- entry form: search accounts by code or name; the date also shown as day-month-year ---------- */
+function fxNorm(s) { return String(s || '').toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim(); }
+function fxAcctSearch(root) {
+  (root || document).querySelectorAll('select.rd-fj-acct').forEach(function (sel) {
+    if (sel.dataset.fxs) return; sel.dataset.fxs = '1';
+    var q = document.createElement('input'); q.type = 'search'; q.className = 'fx-acct-q'; q.placeholder = 'ابحث برمز الحساب أو اسمه'; q.setAttribute('aria-label', 'بحث عن حساب');
+    sel.parentNode.insertBefore(q, sel);
+    var filter = function () {
+      var t = fxNorm(q.value), vis = [];
+      sel.querySelectorAll('option').forEach(function (o) { if (!o.value) return; var on = !t || fxNorm(o.textContent).indexOf(t) >= 0; o.hidden = !on; if (on) vis.push(o); });
+      sel.querySelectorAll('optgroup').forEach(function (gr) { gr.hidden = !Array.prototype.some.call(gr.children, function (o) { return !o.hidden; }); });
+      q.classList.toggle('none', !!t && !vis.length);
+      if (t && vis.length === 1 && sel.value !== vis[0].value) { sel.value = vis[0].value; sel.dispatchEvent(new Event('change', {bubbles: true})); }
+      return vis;
+    };
+    q.addEventListener('input', filter);
+    q.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var v = filter(); if (v.length) { sel.value = v[0].value; sel.dispatchEvent(new Event('change', {bubbles: true})); } } });
+  });
+}
+function fxDateEcho() {
+  ['rd-fj-date', 'rd-fe-date'].forEach(function (id) {
+    var i = document.getElementById(id); if (!i) return;
+    var e = document.getElementById(id + '-dmy');
+    if (!e) { e = document.createElement('span'); e.id = id + '-dmy'; e.className = 'fx-dmy'; e.setAttribute('aria-live', 'polite'); i.after(e); i.addEventListener('change', fxDateEcho); i.addEventListener('input', fxDateEcho); }
+    e.textContent = i.value ? fxDate(i.value) : '';
+  });
+}
+(function () {
+  var of = window.fjFill; if (typeof of !== 'function') return;
+  window.fjFill = async function () { var r = await of.apply(this, arguments); fxAcctSearch(); fxDateEcho(); return r; };
+  var ol = window.fjLine; if (typeof ol === 'function') window.fjLine = function () { var r = ol.apply(this, arguments); fxAcctSearch(); return r; };
 })();
 </script></body>
 </html>
